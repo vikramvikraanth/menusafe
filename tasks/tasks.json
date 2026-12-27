@@ -1,457 +1,1010 @@
 [
   {
     "id": "deadline",
-    "title": "Confirm the workshop date and submission deadline",
+    "skills": [],
+    "title": "Confirm contest dates with the owner",
     "stage": "Understand",
     "day": 1,
+    "priority": "must",
     "dependsOn": [],
     "paths": [],
-    "acceptance": "Record the organiser’s confirmation, timezone and source, then update the deadline risk.",
+    "acceptance": "Obtain owner confirmation of the workshop date and official submission deadline, including timezone and organiser source for both. Update [[graph:deadline]] and supply the confirmation and source reference as manual evidence. An attempt alone leaves this task pending. Run in parallel with design and Build.",
     "verify": [],
     "suggestedModel": "gpt-6-luna",
     "effort": "low",
-    "reason": "Handle a focused check or record a human action."
+    "reason": "Record a human check and its source."
   },
   {
-    "id": "owner",
-    "title": "Ask a takeaway owner about menu checks",
+    "id": "setup",
+    "skills": [],
+    "title": "Verify the installed orchestration gate",
     "stage": "Understand",
     "day": 1,
-    "dependsOn": [
-      "deadline"
-    ],
+    "priority": "must",
+    "dependsOn": [],
     "paths": [
-      "docs/owner-notes.md"
+      "scripts/flow.mjs",
+      "scripts/flow/storage.mjs",
+      "scripts/flow/tasks.mjs",
+      "scripts/flow/records.mjs",
+      "scripts/flow/memory.mjs",
+      "scripts/hooks/guard.mjs",
+      "test/flow/flow.test.mjs",
+      "docs/WORKFLOW.md",
+      "AGENTS.md"
     ],
-    "acceptance": "Record actual feedback on a fictional discrepancy, with consent and no identifying details.",
-    "verify": [],
+    "acceptance": "Check the installed gate, hook and session guide. Confirm leases, dependencies, evidence, risk updates and progress generation against the flow tests. Record the observed results. Check the four-day plan, CI and workflow guidance. Verify append-only evidence corrections, guard handling, idempotent completion and stale exit codes.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/flow/flow.test.mjs"
+      ],
+      [
+        "node",
+        "scripts/flow.mjs",
+        "check"
+      ]
+    ],
     "suggestedModel": "gpt-6-luna",
     "effort": "low",
-    "reason": "Handle a focused check or record a human action."
+    "reason": "Verify existing workflow behavior."
+  },
+  {
+    "id": "brain",
+    "skills": [],
+    "title": "Verify the installed Markdown vault",
+    "stage": "Understand",
+    "day": 1,
+    "priority": "must",
+    "dependsOn": [
+      "setup"
+    ],
+    "paths": [
+      "scripts/flow/brain.mjs",
+      "brain/sources/workflow.md"
+    ],
+    "acceptance": "Check search, recall, graph links, public index and private capture isolation. Confirm the vault check succeeds. The flow suite contains the brain tests.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/flow/flow.test.mjs"
+      ],
+      [
+        "node",
+        "scripts/flow.mjs",
+        "brain",
+        "check"
+      ]
+    ],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Check existing vault integration and privacy."
   },
   {
     "id": "rules-source",
-    "title": "Verify the two allergen lists",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Check official allergen lists",
     "stage": "Understand",
     "day": 1,
-    "dependsOn": [
-      "deadline"
-    ],
+    "priority": "must",
+    "dependsOn": [],
     "paths": [
-      "docs/rule-sources.md"
+      "docs/allergen-sources.md"
     ],
-    "acceptance": "Cite dated official UK and India sources, their scope and any unresolved differences.",
-    "verify": [],
+    "acceptance": "Cite dated UK and FSSAI primary sources, list the UK 14 and India differences, and document scope and ambiguous cases. Escalate unresolved rule choices to the owner.",
+    "verify": [
+      [
+        "node",
+        "-e",
+        "if(!require(\"node:fs\").readFileSync(\"docs/allergen-sources.md\",\"utf8\").trim())process.exit(1)"
+      ]
+    ],
     "suggestedModel": "gpt-6.3-astra",
     "effort": "high",
-    "reason": "Resolve rule boundaries and ambiguous inputs across sources."
+    "reason": "Resolve jurisdiction boundaries before encoding rules."
+  },
+  {
+    "id": "hld",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Design the browser application",
+    "stage": "Plan",
+    "day": 1,
+    "priority": "must",
+    "dependsOn": [
+      "setup",
+      "brain",
+      "rules-source"
+    ],
+    "paths": [
+      "docs/HLD.md"
+    ],
+    "acceptance": "Write docs/HLD.md with the browser-only data flow, static hosting boundary, fixed rules, row evidence, missing data, individual approval, history, exports and test strategy. Trace a fictional discrepancy from import to download. Align the owner stack, four-day schedule, Playwright Chromium and axe with the task plan. Explain the export trade-off and recommend a policy.",
+    "verify": [
+      [
+        "node",
+        "-e",
+        "if(!require(\"node:fs\").readFileSync(\"docs/HLD.md\",\"utf8\").trim())process.exit(1)"
+      ]
+    ],
+    "suggestedModel": "gpt-6.3-astra",
+    "effort": "high",
+    "reason": "Review the interaction of privacy, evidence and approval boundaries."
+  },
+  {
+    "id": "hld-approval",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Obtain explicit owner approval of the HLD",
+    "stage": "Plan",
+    "day": 1,
+    "priority": "must",
+    "dependsOn": [
+      "hld"
+    ],
+    "paths": [],
+    "acceptance": "Manual owner decision. Record the exact HLD revision and dated approval reference. If changes are requested, revise and resubmit. Require explicit approval before completing this task. Keep owner correspondence private.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Record the owner’s decision against a specific revision."
   },
   {
     "id": "contract",
-    "title": "Specify CSV and proof fields",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Define the low-level contract",
     "stage": "Plan",
-    "day": 2,
+    "day": 1,
+    "priority": "must",
     "dependsOn": [
-      "owner",
-      "rules-source"
+      "hld-approval"
     ],
     "paths": [
       "docs/contract.md"
     ],
-    "acceptance": "Map recipe rows to website and delivery claims. Define missing fields, matches and owner approval using fictional examples.",
-    "verify": [],
-    "suggestedModel": "gpt-6-luna",
-    "effort": "low",
-    "reason": "Handle a focused check or record a human action."
-  },
-  {
-    "id": "schedule",
-    "title": "Schedule a Codex progress check",
-    "stage": "Plan",
-    "day": 2,
-    "dependsOn": [
-      "contract"
-    ],
-    "paths": [
-      "docs/schedule.md"
-    ],
-    "acceptance": "Create a scheduled Codex check before the confirmed deadline. Record its schedule ID and instructions to report stale work and missing evidence.",
-    "verify": [],
-    "suggestedModel": "gpt-6-luna",
-    "effort": "low",
-    "reason": "Handle a focused check or record a human action."
-  },
-  {
-    "id": "fixtures",
-    "title": "Create fictional CSV fixtures",
-    "stage": "Build",
-    "day": 2,
-    "dependsOn": [
-      "contract"
-    ],
-    "paths": [
-      "fixtures",
-      "test/product/fixtures.test.mjs"
-    ],
-    "acceptance": "Cover a match, a mismatch per channel and missing values. Check fixture headers and row counts.",
+    "acceptance": "Specify CSV columns and keys for recipes, website and delivery, result types, module signatures, row references, errors and approval history. Include a short fictional example for each input and an incomplete result. Specify strict TypeScript interfaces and Papa Parse handling, including quoted multiline source lines.",
     "verify": [
       [
         "node",
-        "--test",
-        "test/product/fixtures.test.mjs"
+        "-e",
+        "if(!require(\"node:fs\").readFileSync(\"docs/contract.md\",\"utf8\").trim())process.exit(1)"
       ]
     ],
     "suggestedModel": "gpt-6.2-sol",
     "effort": "medium",
-    "reason": "Implement and test a bounded change against the CSV contract."
+    "reason": "Align the parser, rules, comparison and browser interfaces."
   },
   {
-    "id": "csv",
-    "title": "Parse CSV input",
+    "id": "scaffold",
+    "skills": [
+      "playwright-automation"
+    ],
+    "title": "Set up the static React and TypeScript website",
     "stage": "Build",
-    "day": 3,
+    "day": 1,
+    "priority": "must",
     "dependsOn": [
-      "fixtures"
+      "contract"
     ],
     "paths": [
-      "src/csv.mjs",
-      "test/product/csv.test.mjs"
+      "package.json",
+      "package-lock.json",
+      "index.html",
+      "src/main.tsx",
+      "vite.config.ts",
+      "tsconfig.json",
+      "vitest.config.ts",
+      "playwright.config.ts",
+      "src/types.ts",
+      "src/formula.ts",
+      "test/formula.test.ts"
     ],
-    "acceptance": "Test quoted fields, Windows line endings, malformed rows and missing headers.",
+    "acceptance": "React 19.3.1 and react-dom 19.3.1 with strict TypeScript 7.1.2, Vite 8.4.6 and @vitejs/plugin-react 6.4.0, Papa Parse 5.7.2, Vitest 5.1.2, @playwright/test 1.66.1 with Chromium and @axe-core/playwright 4.14.1. Pin exact versions at scaffold. Publish static output to GitHub Pages under /menusafe/. Pure TypeScript rules without React or AI. No backend, database, login, Next.js, state library or UI kit. Use Node 22 ES modules. Configure strict types, Vitest for test/*.test.ts and Playwright for e2e/*.spec.ts with Chromium and Vite preview. Install with npm ci and check the CLI versions. Build a minimal entry point for the browser task. Keep flow tests independent of npm. Create shared contract types and the shared formula-prefix guard for import, filenames, decisions and downloads. Test all prefixes and whitespace variants.",
     "verify": [
       [
         "node",
-        "--test",
-        "test/product/csv.test.mjs"
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "--version"
+      ],
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/formula.test.ts"
       ]
     ],
     "suggestedModel": "gpt-6.2-sol",
     "effort": "medium",
-    "reason": "Implement and test a bounded change against the CSV contract."
+    "reason": "Verify the pinned toolchain and the Pages base path before parallel implementation."
   },
   {
     "id": "uk",
-    "title": "Derive UK allergens",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Implement and test the UK 14 rules",
     "stage": "Build",
-    "day": 3,
+    "day": 1,
+    "priority": "must",
     "dependsOn": [
-      "contract"
+      "scaffold"
     ],
     "paths": [
-      "src/uk.mjs",
-      "test/product/uk.test.mjs"
+      "src/rules.ts",
+      "test/rules.test.ts"
     ],
-    "acceptance": "Test all 14 entries against the cited rules and flag unknown ingredients for review.",
+    "acceptance": "Use fixed rules from the cited list. Assert known positive and negative answers for each of the 14, including multi-allergen ingredients. Unknown or incomplete evidence yields Needs review. Keep the rule functions pure TypeScript with no React imports or AI.",
     "verify": [
       [
         "node",
-        "--test",
-        "test/product/uk.test.mjs"
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/rules.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
       ]
     ],
     "suggestedModel": "gpt-6.3-astra",
     "effort": "high",
-    "reason": "Resolve rule boundaries and ambiguous inputs across sources."
+    "reason": "Check difficult ingredient boundaries against known answers."
   },
   {
-    "id": "india",
-    "title": "Add the optional FSSAI list",
+    "id": "csv",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Parse CSVs and prepare fictional demo inputs",
     "stage": "Build",
-    "day": 4,
+    "day": 1,
+    "priority": "must",
     "dependsOn": [
-      "uk"
+      "scaffold"
     ],
     "paths": [
-      "src/india.mjs",
-      "test/product/india.test.mjs"
+      "src/csv.ts",
+      "src/demo-data.ts",
+      "test/csv.test.ts"
     ],
-    "acceptance": "Test the sourced India list and its differences from the UK default.",
+    "acceptance": "Parse all three inputs with source row numbers. Test BOM, CRLF, quoted commas, embedded newlines, duplicate headers, malformed quotes and uneven rows. Supply fictional matches, discrepancies and missing data for both channels. Use Papa Parse and retain original cells and physical starting lines. Warn on formula-like filenames and cells using the shared guard.",
     "verify": [
       [
         "node",
-        "--test",
-        "test/product/india.test.mjs"
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/csv.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
       ]
     ],
-    "suggestedModel": "gpt-6.3-astra",
-    "effort": "high",
-    "reason": "Resolve rule boundaries and ambiguous inputs across sources."
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Implement a shared browser and Node parser with reproducible fixtures."
   },
   {
     "id": "compare",
-    "title": "Compare both menu channels",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Compare website and delivery claims",
     "stage": "Build",
-    "day": 4,
+    "day": 2,
+    "priority": "must",
     "dependsOn": [
-      "csv",
-      "uk"
+      "uk",
+      "csv"
     ],
     "paths": [
-      "src/compare.mjs",
-      "test/product/compare.test.mjs"
+      "src/compare.ts",
+      "test/compare.test.ts"
     ],
-    "acceptance": "Show recipe and menu row references for omissions and extra declarations. Missing data yields Needs review.",
+    "acceptance": "Test omissions, extra claims and matches independently per channel. Each discrepancy identifies the relevant menu and recipe source rows. Missing inputs or ambiguous matches yield Needs review.",
     "verify": [
       [
         "node",
-        "--test",
-        "test/product/compare.test.mjs"
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/compare.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
       ]
     ],
-    "suggestedModel": "gpt-6.3-astra",
-    "effort": "high",
-    "reason": "Resolve rule boundaries and ambiguous inputs across sources."
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Trace joins and incomplete evidence across both channels."
   },
   {
-    "id": "approval",
-    "title": "Require explicit owner approval",
+    "id": "session",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Manage immutable session transitions",
     "stage": "Build",
-    "day": 5,
+    "day": 2,
+    "priority": "must",
     "dependsOn": [
       "compare"
     ],
     "paths": [
-      "src/approval.mjs",
-      "test/product/approval.test.mjs"
+      "src/session.ts",
+      "test/session.test.ts"
     ],
-    "acceptance": "Test that only individually approved corrections enter the export.",
+    "acceptance": "Own pure load, revision and generation tracking, resets and stale-read rejection. Test late reads, replacement, validation failures and profile switches.",
     "verify": [
       [
         "node",
-        "--test",
-        "test/product/approval.test.mjs"
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/session.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
       ]
     ],
     "suggestedModel": "gpt-6.2-sol",
     "effort": "medium",
-    "reason": "Implement and test a bounded change against the CSV contract."
+    "reason": "Keep session transitions testable independently of React."
   },
   {
-    "id": "report",
-    "title": "Render the discrepancy report",
+    "id": "india",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Offer the FSSAI option",
     "stage": "Build",
-    "day": 5,
+    "day": 2,
+    "priority": "should",
     "dependsOn": [
-      "approval",
-      "india"
+      "compare"
     ],
     "paths": [
-      "src/report.mjs",
-      "test/product/report.test.mjs"
+      "src/india.ts",
+      "src/jurisdiction.ts",
+      "test/india.test.ts"
     ],
-    "acceptance": "Display each channel, evidence, review state and approval status with escaped CSV content.",
+    "acceptance": "Before implementation recheck the full list on fssai.gov.in and record the source and date. Provide the optional jurisdiction interface for the browser to offer India. Test the cited FSSAI differences, UK default and recalculation on switching. Revoke approvals on a jurisdiction change.",
     "verify": [
       [
         "node",
-        "--test",
-        "test/product/report.test.mjs"
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/india.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
       ]
     ],
-    "suggestedModel": "gpt-6.2-sol",
-    "effort": "medium",
-    "reason": "Implement and test a bounded change against the CSV contract."
+    "suggestedModel": "gpt-6.3-astra",
+    "effort": "high",
+    "reason": "Verify differences between two rule sets and their effect on existing decisions."
   },
   {
-    "id": "entry",
-    "title": "Connect the local CSV workflow",
+    "id": "browser",
+    "skills": [
+      "menusafe-allergen-rules",
+      "accessibility-testing"
+    ],
+    "title": "Build the static browser interface",
     "stage": "Build",
-    "day": 6,
+    "day": 2,
+    "priority": "must",
     "dependsOn": [
-      "report"
+      "session"
     ],
     "paths": [
-      "src/main.mjs",
-      "test/product/entry.test.mjs"
+      "src/app.tsx",
+      "src/style.css"
     ],
-    "acceptance": "Exercise the normal entry point with fictional CSVs, UK default and India selection.",
+    "acceptance": "Open the no-login site, load the fictional demo in one click or select three local CSVs. Show both channels, original rows, discrepancies, Needs review and actionable errors. Inspect network traffic to verify that menu data stays in the browser. Record the walkthrough reference. Integrate the optional India selector when available and keep the UK workflow usable if cut. Use React 19 and strict TypeScript. Record a manual walkthrough and network check. Offer three blank CSV templates with exact headers and one example row each. Group review items by cause and dish, hide matches behind a count and display import warnings.",
     "verify": [
       [
         "node",
-        "--test",
-        "test/product/entry.test.mjs"
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
       ]
     ],
     "suggestedModel": "gpt-6.2-sol",
     "effort": "medium",
-    "reason": "Implement and test a bounded change against the CSV contract."
+    "reason": "Connect the comparison to an accessible local file workflow."
+  },
+  {
+    "id": "approval",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Require individual owner approval",
+    "stage": "Build",
+    "day": 2,
+    "priority": "must",
+    "dependsOn": [
+      "browser"
+    ],
+    "paths": [
+      "src/approval.ts",
+      "src/approval-ui.tsx",
+      "test/approval.test.ts"
+    ],
+    "acceptance": "Approve or revoke one correction at a time. Show the original and proposed values. Test that incomplete items cannot be approved, other rows stay untouched and new inputs invalidate prior approvals. Keep a local session history. Keep weakening proposals as Change with Checks needed. Test neither, each single and both supplier and kitchen checks.",
+    "verify": [
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/approval.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Implement explicit state transitions and invalidation."
+  },
+  {
+    "id": "export",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Download corrected menus and history",
+    "stage": "Build",
+    "day": 2,
+    "priority": "must",
+    "dependsOn": [
+      "approval"
+    ],
+    "paths": [
+      "src/export.ts",
+      "src/download.tsx",
+      "test/export.test.ts"
+    ],
+    "acceptance": "Download separate website and delivery CSVs plus change history with channel, row, before, after and decision. Round-trip quoted fields and preserve unapproved claims. Test formula injection in every export including leading whitespace, tabs, CR, =, +, - and @. Block affected files and identify cells, including LF, full-width prefixes, headers and history. Reject invalid decision text before logging.",
+    "verify": [
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/export.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ]
+    ],
+    "suggestedModel": "gpt-6.3-astra",
+    "effort": "high",
+    "reason": "Check spreadsheet interpretation and approval integrity at export."
   },
   {
     "id": "missing",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
     "title": "Test incomplete data end to end",
     "stage": "Test",
-    "day": 6,
+    "day": 2,
+    "priority": "must",
     "dependsOn": [
-      "entry"
+      "export"
     ],
     "paths": [
-      "test/product/missing.test.mjs"
+      "test/missing.test.ts"
     ],
-    "acceptance": "Omit each required field in turn. Assert Needs review and no safe label for both channels.",
+    "acceptance": "Omit each required field in turn for both channels. Cover missing recipes, unknown ingredients and duplicate keys. Assert Needs review, no safe label and no correction for unresolved rows.",
     "verify": [
       [
         "node",
-        "--test",
-        "test/product/missing.test.mjs"
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
       ]
     ],
     "suggestedModel": "gpt-6.2-sol",
     "effort": "medium",
-    "reason": "Implement and test a bounded change against the CSV contract."
+    "reason": "Exercise the complete pipeline against missing inputs."
   },
   {
-    "id": "effort-low",
-    "title": "Review missing-data handling at low effort",
-    "stage": "Review",
-    "day": 7,
+    "id": "browser-test",
+    "skills": [
+      "accessibility-testing",
+      "playwright-automation"
+    ],
+    "title": "Verify browser flow, accessibility and mobile layout",
+    "stage": "Test",
+    "day": 3,
+    "priority": "must",
     "dependsOn": [
       "missing"
     ],
     "paths": [
-      "docs/review-low.md"
+      "review/browser.md",
+      "e2e/menu.spec.ts",
+      "e2e/accessibility.spec.ts"
     ],
-    "acceptance": "Use the same frozen input and prompt as the high-effort run. Record actual findings and run evidence.",
-    "verify": [],
+    "acceptance": "Record browser and viewport results for demo, local input, malformed CSV, row proof, approve, revoke and all downloads. Check keyboard operation, visible focus, labels, contrast, announced errors and a 320 px layout. Inspect requests with fictional input and record defects and evidence. Use Playwright Chromium with role and label locators. Verify the URL and app readiness before axe WCAG 2.2 AA scans of key states. Attach results and fail on empty scans or violations. Record manual keyboard, screen reader and contrast checks in review/browser.md.",
+    "verify": [
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test"
+      ]
+    ],
     "suggestedModel": "gpt-6.2-sol",
-    "effort": "low",
-    "reason": "Hold the model fixed to isolate reasoning effort on the same review."
-  },
-  {
-    "id": "effort-high",
-    "title": "Repeat the same review at high effort",
-    "stage": "Review",
-    "day": 7,
-    "dependsOn": [
-      "missing"
-    ],
-    "paths": [
-      "docs/review-high.md"
-    ],
-    "acceptance": "Use the identical prompt and snapshot in a fresh session. Record actual findings and run evidence.",
-    "verify": [],
-    "suggestedModel": "gpt-6.2-sol",
-    "effort": "high",
-    "reason": "Hold the model fixed to isolate reasoning effort on the same review."
-  },
-  {
-    "id": "compare-effort",
-    "title": "Compare the two review runs",
-    "stage": "Review",
-    "day": 7,
-    "dependsOn": [
-      "effort-low",
-      "effort-high"
-    ],
-    "paths": [
-      "docs/effort.md"
-    ],
-    "acceptance": "Compare reproducible findings, false positives and known costs. Leave unavailable counts unknown.",
-    "verify": [],
-    "suggestedModel": "gpt-6-luna",
-    "effort": "low",
-    "reason": "Handle a focused check or record a human action."
+    "effort": "medium",
+    "reason": "Inspect browser behavior and keyboard access across layouts."
   },
   {
     "id": "owner-review",
-    "title": "Walk through the report with an owner",
+    "skills": [],
+    "title": "Invite two or three takeaway owners to try the demo",
     "stage": "Review",
-    "day": 8,
+    "day": 3,
+    "priority": "should",
     "dependsOn": [
-      "compare-effort"
+      "export"
     ],
     "paths": [
-      "docs/walkthrough.md"
+      "review/feedback.md"
     ],
-    "acceptance": "Record actual feedback on the proof and approval flow using fictional data.",
+    "acceptance": "Invite two or three owners in parallel with testing. Use fictional data and ask about proof, approval and downloads. Record anonymised counts and feedback or no replies by the pack cutoff. Retain private references to outreach. Shipping proceeds independently.",
     "verify": [],
     "suggestedModel": "gpt-6-luna",
     "effort": "low",
-    "reason": "Handle a focused check or record a human action."
+    "reason": "Capture observations and distinguish invitations from replies."
+  },
+  {
+    "id": "review",
+    "skills": [
+      "menusafe-allergen-rules",
+      "accessibility-testing"
+    ],
+    "title": "Run a Codex code review",
+    "stage": "Review",
+    "day": 3,
+    "priority": "must",
+    "dependsOn": [
+      "browser-test"
+    ],
+    "paths": [
+      "review/codex.md"
+    ],
+    "acceptance": "Record the reviewed snapshot and Codex session. Inspect fixed rules, row provenance, missing data, local processing, rendering, approvals and exports. List reproducible findings with severity and locations, or document the checked scope and zero findings.",
+    "verify": [],
+    "suggestedModel": "gpt-6.3-astra",
+    "effort": "high",
+    "reason": "Review cross-module failure modes that individual tests can miss."
+  },
+  {
+    "id": "effort",
+    "skills": [
+      "menusafe-allergen-rules",
+      "accessibility-testing"
+    ],
+    "title": "Compare low and high effort on the same review",
+    "stage": "Review",
+    "day": 3,
+    "priority": "should",
+    "dependsOn": [
+      "review"
+    ],
+    "paths": [
+      "review/effort.md"
+    ],
+    "acceptance": "Run the same missing-data review in two fresh Codex sessions with the same model, frozen snapshot and identical prompt. Vary only low versus high effort. Record both runs, reproducible findings, false positives and observed costs. Leave unknowns null and compare outcomes. Use gpt-6.3-astra for both review runs, with the task effort suggestion applying to the analysis.",
+    "verify": [],
+    "suggestedModel": "gpt-6.3-astra",
+    "effort": "high",
+    "reason": "Use the same model for both runs and compare the effect of reasoning effort."
+  },
+  {
+    "id": "fix",
+    "skills": [
+      "menusafe-allergen-rules",
+      "accessibility-testing"
+    ],
+    "title": "Resolve review and browser findings",
+    "stage": "Review",
+    "day": 3,
+    "priority": "must",
+    "dependsOn": [
+      "review"
+    ],
+    "paths": [
+      "package.json",
+      "package-lock.json",
+      "index.html",
+      "src/main.tsx",
+      "vite.config.ts",
+      "tsconfig.json",
+      "vitest.config.ts",
+      "playwright.config.ts",
+      "src/rules.ts",
+      "test/rules.test.ts",
+      "src/csv.ts",
+      "src/demo-data.ts",
+      "test/csv.test.ts",
+      "src/compare.ts",
+      "test/compare.test.ts",
+      "src/india.ts",
+      "src/jurisdiction.ts",
+      "test/india.test.ts",
+      "src/app.tsx",
+      "src/style.css",
+      "src/approval.ts",
+      "src/approval-ui.tsx",
+      "test/approval.test.ts",
+      "src/export.ts",
+      "src/download.tsx",
+      "test/export.test.ts",
+      "test/missing.test.ts",
+      "review/browser.md",
+      "e2e/menu.spec.ts",
+      "e2e/accessibility.spec.ts",
+      "review/resolution.md",
+      "src/types.ts",
+      "src/formula.ts",
+      "test/formula.test.ts",
+      "src/session.ts",
+      "test/session.test.ts"
+    ],
+    "acceptance": "Reproduce and fix findings, including any available effort or owner feedback. Record each disposition and retest affected browser flows. Resolve all release blockers. If earlier tasks became stale, record the fixes, release this lease, reopen and reverify the affected tasks, then reclaim fix and check for zero stale tasks.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/flow/flow.test.mjs"
+      ],
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test"
+      ],
+      [
+        "node",
+        "scripts/flow.mjs",
+        "check"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Repair verified issues and rerun regression checks."
   },
   {
     "id": "guide",
-    "title": "Write the owner guide",
+    "skills": [],
+    "title": "Document setup and the owner workflow",
     "stage": "Document",
-    "day": 8,
+    "day": 3,
+    "priority": "must",
     "dependsOn": [
-      "owner-review"
+      "fix"
     ],
     "paths": [
+      "README.md",
       "docs/guide.md"
     ],
-    "acceptance": "Explain CSV fields, evidence, review, approvals and jurisdiction limits using verified examples.",
-    "verify": [],
-    "suggestedModel": "gpt-6.1-terra",
-    "effort": "low",
-    "reason": "Summarise verified material for the intended audience."
+    "acceptance": "Verify a clean checkout on Node 22 using npm ci for the website and zero npm dependencies for flow. Document local static serving, fictional CSV examples, browser privacy, rule scope, row evidence, approval, history, exports and limitations. Give the relative site entry point and link to the deployment record.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/flow/flow.test.mjs"
+      ],
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Check the instructions against the working product."
   },
   {
-    "id": "run-check",
-    "title": "Verify the scheduled Codex check ran",
+    "id": "ci",
+    "skills": [
+      "playwright-automation"
+    ],
+    "title": "Configure Windows and Linux CI",
     "stage": "Automate",
-    "day": 9,
+    "day": 3,
+    "priority": "must",
     "dependsOn": [
-      "schedule",
-      "guide"
+      "fix"
     ],
     "paths": [
-      "docs/check-run.md"
+      ".github/workflows/ci.yml"
     ],
-    "acceptance": "Capture the actual scheduled run reference and its findings.",
+    "acceptance": "Configure Node 22 on Windows and Linux for pushes and pull requests. Run the full suite and gate check locally. Require actual successful matrix results on the public revision at release. Run npm ci, flow tests and check, Vitest, strict type check, Vite build, Chromium installation and Playwright including axe. Require the lockfile and all product checks before release.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/flow/flow.test.mjs"
+      ],
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test"
+      ],
+      [
+        "node",
+        "scripts/flow.mjs",
+        "check"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Keep the two platform jobs consistent with local tests."
+  },
+  {
+    "id": "schedule",
+    "skills": [],
+    "title": "Schedule and verify a Codex progress check",
+    "stage": "Automate",
+    "day": 3,
+    "priority": "must",
+    "dependsOn": [
+      "setup",
+      "brain"
+    ],
+    "paths": [
+      "review/scheduled-check.md"
+    ],
+    "acceptance": "Schedule a Codex run on day 3 before the pack cutoff. Check stale work, missing evidence and release blockers. Record schedule ID, instructions, actual scheduled run reference, timestamp and findings. Verify the run occurred before completion.",
     "verify": [],
     "suggestedModel": "gpt-6-luna",
     "effort": "low",
-    "reason": "Handle a focused check or record a human action."
+    "reason": "Distinguish an observed scheduled execution from configuration."
+  },
+  {
+    "id": "repository",
+    "skills": [],
+    "title": "Publish the public repository",
+    "stage": "Ship",
+    "day": 4,
+    "priority": "must",
+    "dependsOn": [
+      "guide",
+      "ci"
+    ],
+    "paths": [
+      "submission/repository.md"
+    ],
+    "acceptance": "Review the public file list for private notes, credentials, lease data and personal details. Publish the source, tests, guide and CI. Verify anonymous access and a clean checkout. Record public URL and revision.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Verify the public source and release identity."
+  },
+  {
+    "id": "deploy",
+    "skills": [],
+    "title": "Deploy the static site",
+    "stage": "Ship",
+    "day": 4,
+    "priority": "must",
+    "dependsOn": [
+      "repository"
+    ],
+    "paths": [
+      "submission/deployment.md"
+    ],
+    "acceptance": "Publish dist/ to GitHub Pages under /menusafe/ from the recorded revision. Record the HTTPS URL, revision and deployment result. Open the URL without authentication and confirm assets load.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Match the deployed assets to the public revision."
+  },
+  {
+    "id": "smoke",
+    "skills": [
+      "accessibility-testing",
+      "playwright-automation"
+    ],
+    "title": "Smoke-test the live URL",
+    "stage": "Ship",
+    "day": 4,
+    "priority": "must",
+    "dependsOn": [
+      "deploy"
+    ],
+    "paths": [
+      "submission/smoke.md"
+    ],
+    "acceptance": "Use a fresh browser to run the fictional demo, inspect both channels and source rows, approve one change and download both menus and history. Verify the other claims remain unchanged and no menu data is sent. Record URL, revision and observations. Recheck FSA guidance before release and record date and any changes following the UK-EU SPS notice.",
+    "verify": [],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Verify the deployed workflow and downloads independently."
+  },
+  {
+    "id": "release",
+    "skills": [],
+    "title": "Publish and verify the runnable release",
+    "stage": "Ship",
+    "day": 4,
+    "priority": "must",
+    "dependsOn": [
+      "smoke"
+    ],
+    "paths": [
+      "submission/release.md"
+    ],
+    "acceptance": "Publish a versioned runnable archive and instructions for the tested revision. Verify a clean download, local demo and successful Windows and Linux CI run links. Record release URL and live URL.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Check that the distributed build matches the verified revision."
   },
   {
     "id": "demo",
+    "skills": [],
     "title": "Record the demo video",
     "stage": "Document",
-    "day": 9,
+    "day": 4,
+    "priority": "must",
     "dependsOn": [
-      "guide"
+      "smoke"
     ],
     "paths": [
       "submission/demo.mp4"
     ],
-    "acceptance": "Show both channels, missing data and owner approval. Verify playback and record the video location.",
+    "acceptance": "Show the live fictional demo, both channels, source rows, Needs review, individual approval and corrected downloads with history. Verify playback and record the accessible video reference.",
     "verify": [],
-    "suggestedModel": "gpt-6.1-terra",
+    "suggestedModel": "gpt-6-luna",
     "effort": "low",
-    "reason": "Summarise verified material for the intended audience."
+    "reason": "Capture a concise walkthrough of the working release."
   },
   {
     "id": "pack",
+    "skills": [
+      "menusafe-evidence"
+    ],
     "title": "Assemble the contest evidence pack",
     "stage": "Ship",
-    "day": 10,
+    "day": 4,
+    "priority": "must",
     "dependsOn": [
+      "release",
       "demo",
-      "run-check"
+      "schedule"
     ],
     "paths": [
       "submission/evidence.md"
     ],
-    "acceptance": "Map real runs and artifacts to the eight stages and five scoring criteria. Identify gaps.",
-    "verify": [],
-    "suggestedModel": "gpt-6-luna",
-    "effort": "low",
-    "reason": "Handle a focused check or record a human action."
+    "acceptance": "Map actual artifacts and runs to all eight stages and five scoring criteria. Include URLs, revision, CI, automation, review fixes and observed model and effort data. Report owner outreach and replies at cutoff. Say explicitly if nobody replied or outreach was skipped. Identify omitted work and unknowns. Verify that the gate reports zero stale tasks.",
+    "verify": [
+      [
+        "node",
+        "scripts/flow.mjs",
+        "evidence",
+        "report"
+      ],
+      [
+        "node",
+        "scripts/flow.mjs",
+        "check"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Reconcile the evidence with the published artifacts and disclose gaps."
   },
   {
     "id": "submit",
-    "title": "Check the final submission",
+    "skills": [],
+    "title": "Submit the contest entry",
     "stage": "Ship",
-    "day": 10,
+    "day": 4,
+    "priority": "must",
     "dependsOn": [
-      "pack"
+      "pack",
+      "deadline"
     ],
     "paths": [
-      "submission/checklist.md"
+      "submission/receipt.md"
     ],
-    "acceptance": "Confirm the deadline, required files, video access, test results and submission receipt.",
+    "acceptance": "Check official requirements, timezone and deadline with the owner. Verify anonymous access to the repository, live URL, release, video and pack. Submit through the official channel and retain a redacted receipt reference.",
     "verify": [],
     "suggestedModel": "gpt-6-luna",
     "effort": "low",
-    "reason": "Handle a focused check or record a human action."
+    "reason": "Verify the actual submission and receipt."
   }
 ]
