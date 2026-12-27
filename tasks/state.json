@@ -271,5 +271,26 @@
         "--noEmit"
       ]
     ]
+  },
+  "export": {
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "8fdba91adfafb368cac8043ca56acbcd054231b6f0cd6d0ef5b2e4e1700af2b8",
+    "completedAt": "2026-12-27T20:25:58.920Z",
+    "tokenHash": "1cebe54f392b392fc3519eac9cf2c709cf726b8a1477b52d0e104438a5bffc80",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/export.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ]
+    ]
   }
 }
