@@ -128,5 +128,41 @@
         "test/formula.test.ts"
       ]
     ]
+  },
+  "design": {
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "c82d3053560ee87af80d862b17e5d9265363ec751cd6d9385d451abfbb6505db",
+    "completedAt": "2026-12-27T19:32:43.299Z",
+    "tokenHash": "fc47ec2a6f7945cd11c1bb5df7d3c97d42e1f8458c965b05b7ef424efebe1a43",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "-e",
+        "for(const f of ['PRODUCT.md','DESIGN.md']) if(!require('node:fs').readFileSync(f,'utf8').trim()) process.exit(1)"
+      ]
+    ]
+  },
+  "uk": {
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "f8523de1483320186a13178adc46aed4f6170eff7aa81981c827d7fd49bc9a80",
+    "completedAt": "2026-12-27T19:34:37.219Z",
+    "tokenHash": "5ab1c7f1d8b45adf35d61d59ee1dd955138a3c23922b66f5af20035d34bcad4d",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/rules.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ]
+    ]
   }
 }

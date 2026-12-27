@@ -1,6 +1,6 @@
 # MenuSafe progress
 
-7 of 32 complete
+9 of 33 complete
 
 | Day | Stage | Task | Title | Status |
 | --- | --- | --- | --- | --- |
@@ -11,8 +11,9 @@
 | 1 | Plan | hld | Design the browser application | done |
 | 1 | Plan | hld-approval | Obtain explicit owner approval of the HLD | done |
 | 1 | Plan | contract | Define the low-level contract | done |
+| 1 | Plan | design | Document the product and interface design | done |
 | 1 | Build | scaffold | Set up the static React and TypeScript website | done |
-| 1 | Build | uk | Implement and test the UK 14 rules | pending |
+| 1 | Build | uk | Implement and test the UK 14 rules | done |
 | 1 | Build | csv | Parse CSVs and prepare fictional demo inputs | pending |
 | 2 | Build | compare | Compare website and delivery claims | pending |
 | 2 | Build | session | Manage immutable session transitions | pending |

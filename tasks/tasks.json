@@ -183,6 +183,34 @@
     "reason": "Align the parser, rules, comparison and browser interfaces."
   },
   {
+    "id": "design",
+    "skills": [
+      "impeccable"
+    ],
+    "title": "Document the product and interface design",
+    "stage": "Plan",
+    "day": 1,
+    "priority": "must",
+    "dependsOn": [
+      "contract"
+    ],
+    "paths": [
+      "PRODUCT.md",
+      "DESIGN.md"
+    ],
+    "acceptance": "Use the HLD and contract in Impeccable Operate mode without the launcher. Write PRODUCT.md and DESIGN.md with two directions and a recommendation. Specify a single load, review, approve and download flow, adjacent source rows, readable tables, text and icons for all four states, neutral matches, one accent, local fonts, control states, keyboard access and 320px layouts.",
+    "verify": [
+      [
+        "node",
+        "-e",
+        "for(const f of ['PRODUCT.md','DESIGN.md']) if(!require('node:fs').readFileSync(f,'utf8').trim()) process.exit(1)"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Translate the evidence workflow into accessible interface guidance."
+  },
+  {
     "id": "scaffold",
     "skills": [
       "playwright-automation"
@@ -412,14 +440,16 @@
     "id": "browser",
     "skills": [
       "menusafe-allergen-rules",
-      "accessibility-testing"
+      "accessibility-testing",
+      "impeccable"
     ],
     "title": "Build the static browser interface",
     "stage": "Build",
     "day": 2,
     "priority": "must",
     "dependsOn": [
-      "session"
+      "session",
+      "design"
     ],
     "paths": [
       "src/app.tsx",
@@ -445,7 +475,8 @@
   {
     "id": "approval",
     "skills": [
-      "menusafe-allergen-rules"
+      "menusafe-allergen-rules",
+      "impeccable"
     ],
     "title": "Require individual owner approval",
     "stage": "Build",
@@ -480,7 +511,8 @@
   {
     "id": "export",
     "skills": [
-      "menusafe-allergen-rules"
+      "menusafe-allergen-rules",
+      "impeccable"
     ],
     "title": "Download corrected menus and history",
     "stage": "Build",
@@ -553,7 +585,8 @@
     "id": "browser-test",
     "skills": [
       "accessibility-testing",
-      "playwright-automation"
+      "playwright-automation",
+      "impeccable"
     ],
     "title": "Verify browser flow, accessibility and mobile layout",
     "stage": "Test",
@@ -612,7 +645,8 @@
     "id": "review",
     "skills": [
       "menusafe-allergen-rules",
-      "accessibility-testing"
+      "accessibility-testing",
+      "impeccable"
     ],
     "title": "Run a Codex code review",
     "stage": "Review",
@@ -656,7 +690,8 @@
     "id": "fix",
     "skills": [
       "menusafe-allergen-rules",
-      "accessibility-testing"
+      "accessibility-testing",
+      "impeccable"
     ],
     "title": "Resolve review and browser findings",
     "stage": "Review",
