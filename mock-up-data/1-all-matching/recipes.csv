@@ -1,0 +1,7 @@
+dish_id,dish_name,ingredient_id,ingredient_name,source_ref,contains,may_contain,complete,so2_value,so2_unit,so2_basis
+A1,Café toastie,I1,Cheddar,MOCK-A1-1,milk,mustard,YES,NONE,NONE,NONE
+A2,"Chicken, lemon and rice",I2,Lemon chicken,MOCK-A2-2,NONE,NONE,YES,NONE,NONE,NONE
+A3,Apple chutney pot,I3,Preserved apples,MOCK-A3-3,sulphites,NONE,YES,10,mg/kg,FINISHED
+A4,Prawn roll,I4,Prawns,MOCK-A4-4,crustaceans,NONE,YES,NONE,NONE,NONE
+A4,Prawn roll,I5,Bread roll,MOCK-A4-5,wheat,sesame,YES,NONE,NONE,NONE
+A5,Oat flapjack,I6,Rolled oats,MOCK-A5-6,oats,almond,YES,NONE,NONE,NONE

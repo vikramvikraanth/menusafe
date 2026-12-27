@@ -801,7 +801,9 @@
     "paths": [
       "README.md",
       "docs/guide.md",
-      "docs/screenshot.png"
+      "docs/screenshot.png",
+      "mock-up-data/",
+      "test/mock-data.test.ts"
     ],
     "acceptance": "Verify a clean checkout on Node 22 using npm ci for the website and zero npm dependencies for flow. Document local static serving, fictional CSV examples, browser privacy, rule scope, row evidence, approval, history, exports and limitations. Give the relative site entry point and link to the deployment record.",
     "verify": [

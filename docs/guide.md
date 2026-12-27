@@ -2,6 +2,8 @@
 
 Start with **Load demo** or download the three templates. Replace each example row with fictional records. Save each file as comma-separated UTF-8 CSV, up to 2 MiB. Choose the files under **Recipes**, **Website menu** and **Delivery menu**, then select **Compare files**.
 
+For three ready-to-load examples with expected results, see the [sample file guide](../mock-up-data/README.md).
+
 ## CSV columns
 
 Keep the exact headings. Column order can vary. Quote fields containing commas, quotes or line breaks and double any quotes inside a field.

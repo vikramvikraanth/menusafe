@@ -1,0 +1,7 @@
+dish_id,dish_name,ingredient_id,ingredient_name,source_ref,contains,may_contain,complete,so2_value,so2_unit,so2_basis
+C1,Fish fingers,I1,Cod,MOCK-C1-1,fish,,YES,NONE,NONE,NONE
+C2,Chicken pie,I2,Pastry,MOCK-C2-2,wheat,NONE,NO,NONE,NONE,NONE
+C3,Cheese chips,I3,Cheddar,MOCK-C3-3,milk,NONE,YES,NONE,NONE,NONE
+C4,Egg sandwich,I4,Egg filling,MOCK-C4-4,eggs,NONE,YES,NONE,NONE,NONE
+C4,Egg sandwich,I5,Bread,MOCK-C4-5,wheat,NONE,YES,NONE,NONE,NONE
+C5,Mint peas,I6,Peas,MOCK-C5-6,NONE,NONE,YES,NONE,NONE,NONE

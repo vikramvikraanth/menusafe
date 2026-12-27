@@ -1,0 +1,7 @@
+dish_id,dish_name,ingredient_id,ingredient_name,source_ref,contains,may_contain,complete,so2_value,so2_unit,so2_basis
+B1,Paneer wrap,I1,Paneer,MOCK-B1-1,milk,NONE,YES,NONE,NONE,NONE
+B1,Paneer wrap,I2,Flatbread,MOCK-B1-2,wheat,NONE,YES,NONE,NONE,NONE
+B2,Chilli noodles,I3,Soy sauce,MOCK-B2-3,soybeans,sesame,YES,NONE,NONE,NONE
+B3,Pea samosa,I4,Pastry,MOCK-B3-4,wheat,peanuts,YES,NONE,NONE,NONE
+B4,Mango lassi,I5,Yoghurt,MOCK-B4-5,milk,NONE,YES,NONE,NONE,NONE
+B5,Pickled onions,I6,Pickling vinegar,MOCK-B5-6,sulphites,NONE,YES,10.1,mg/kg,FINISHED

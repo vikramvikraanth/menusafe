@@ -1,0 +1,5 @@
+dish_id,dish_name,contains,may_contain
+C1,Fish fingers,fish,NONE
+C2,Chicken pie,wheat,NONE
+C3,Cheese chips,milk,NONE
+C5,Mint peas,NONE,NONE

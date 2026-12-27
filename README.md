@@ -27,6 +27,16 @@ Open [http://127.0.0.1:4280/menusafe/](http://127.0.0.1:4280/menusafe/). If Wind
 
 For your own fictional files, see the [CSV and review guide](docs/guide.md).
 
+## Try it with sample files
+
+Choose a folder and follow the [sample file guide](mock-up-data/README.md) to compare its three CSVs.
+
+| Folder | What it shows | Expected result |
+| --- | --- | --- |
+| 1-all-matching | Warnings and sulphites at 10 mg/kg | 130 matches per menu |
+| 2-differences | All six difference types | 4 website differences, 3 delivery differences |
+| 3-missing-information | Incomplete records and ambiguous rows | 3 dishes to review per menu, 1 delivery difference |
+
 ## What it checks
 
 MenuSafe joins records by dish ID and compares each menu independently with the combined ingredient evidence. Fixed rules distinguish **Contains**, **May contain** and **Not declared** across the [UK 14 allergen groups](docs/allergen-sources.md). Missing or conflicting evidence gives **Needs review** and blocks the affected edits. Weakening a warning requires both supplier and kitchen checks.
@@ -56,6 +66,7 @@ Playwright starts a local preview on port 4173 and runs Chromium with axe. See t
 ## Project structure
 
 - [src/](src/) contains the React interface, fictional demo, CSV parser and pure TypeScript rules, comparisons, decisions and exports.
+- [mock-up-data/](mock-up-data/) contains three fictional takeaways and expected results.
 - [test/](test/) contains Vitest cases and dependency-free Node flow tests. [e2e/](e2e/) covers browser workflows.
 - [scripts/](scripts/) implements the task gate. [tasks/](tasks/) holds task definitions and state.
 - `dist/` contains the static build. Serve it under `/menusafe/` with `index.html` as the entry point.

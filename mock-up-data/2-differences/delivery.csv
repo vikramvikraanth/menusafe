@@ -1,0 +1,6 @@
+dish_id,dish_name,contains,may_contain
+B1,Paneer wrap,wheat|milk,NONE
+B2,Chilli noodles,soybeans|sesame,NONE
+B3,Pea samosa,wheat,peanuts
+B4,Mango lassi,milk,almond
+B5,Pickled onions,NONE,NONE

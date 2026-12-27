@@ -1,0 +1,6 @@
+dish_id,dish_name,contains,may_contain
+A1,Café toastie,milk,mustard
+A2,"Chicken, lemon and rice",NONE,NONE
+A3,Apple chutney pot,NONE,NONE
+A4,Prawn roll,crustaceans|wheat,sesame
+A5,Oat flapjack,oats,almond
