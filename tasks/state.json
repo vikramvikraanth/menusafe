@@ -234,9 +234,9 @@
   "browser": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "8b12eb0c0f6047e5082022fb1977d8bb265b3163748d8c0dafc8c79190eff8a7",
-    "completedAt": "2026-12-27T20:27:00.907Z",
-    "tokenHash": "0ed3c65e4284d33daa9c2b59666f527166e62f6bcd6254fe1ef5ced7ccc9d361",
+    "fingerprint": "eb40bf28ad1a22db4db607253399cd8ee94725ad0be3a4779ad27b3c9ddb2c75",
+    "completedAt": "2026-12-27T20:36:44.997Z",
+    "tokenHash": "8f501a83a7b3c6b1dd6e26078d769b95fa94161cfeb83e3cb1ff70f1c95cf791",
     "manualEvidence": null,
     "verify": [
       [

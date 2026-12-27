@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import { demo } from "./demo-data"
 import { parse } from "./csv"
 import { UK } from "./rules"
@@ -163,6 +163,19 @@ export function App() {
   const [state, setState] = useState<ReadState>({ generation: 0, pending: false, current: undefined })
   const latest = useRef(state)
   const [files, setFiles] = useState<Partial<Record<Slot, File>>>({})
+  const [replacement, setReplacement] = useState<{ files?: typeof files, trigger: HTMLButtonElement }>()
+  const warning = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (replacement) warning.current?.focus()
+  }, [replacement])
+
+  function requestRead(trigger: HTMLButtonElement, selected?: typeof files) {
+    if (latest.current.current && active(latest.current.current).size) {
+      setReplacement({ files: selected, trigger })
+    } else {
+      void read(selected)
+    }
+  }
   function updateSession(next: Session) {
     if (latest.current.pending || latest.current.current?.revision !== next.revision) return
     latest.current = { ...latest.current, current: next }
@@ -190,6 +203,7 @@ export function App() {
     setState(latest.current)
   }
   const session = state.current
+  const approvals = session ? active(session) : new Map()
   const findings = session?.findings ?? []
   const matches = findings.filter(f => f.kind === "Match")
   const changes = findings.filter(f => f.kind !== "Match")
@@ -197,9 +211,13 @@ export function App() {
   function summary(channel: "website" | "delivery") {
     const items = changes.filter(f => f.channel === channel)
     const differences = items.filter(f => f.kind === "Change").length
+    const approved = items.filter(f => approvals.has(f.key)).length
     const reviews = new Set(items.filter(f => f.kind === "Needs review").map(f => f.dishId)).size
     const parts: string[] = []
-    if (differences) parts.push(differences === 1 ? "one difference" : differences + " differences")
+    if (differences) {
+      const count = differences === 1 ? "one difference" : differences + " differences"
+      parts.push(count + (approved ? ", " + approved + " approved" : ""))
+    }
     if (reviews) parts.push(reviews === 1 ? "one dish to review" : reviews + " dishes to review")
     return "Your " + channel + " menu " + (parts.length ? "has " + parts.join(" and ") : "matches the recipe records")
   }
@@ -213,7 +231,7 @@ export function App() {
   return <main aria-busy={state.pending}>
     <header><h1>MenuSafe</h1><span>UK · 14 allergen groups</span></header>
     <p>Compare your website and delivery menus with your recipe records.</p>
-    <button disabled={state.pending} onClick={() => read()}>Load demo</button>
+    <button disabled={state.pending} onClick={event => requestRead(event.currentTarget)}>Load demo</button>
     <p>Your files stay on this device.</p>
     <div className="files">{slots.map(slot => <section key={slot}>
       <label>{{ recipes: "Recipes", website: "Website menu", delivery: "Delivery menu" }[slot]}<input type="file" accept=".csv" disabled={state.pending}
@@ -221,7 +239,19 @@ export function App() {
       <a download={slot + ".csv"} href={template(slot)}>Download template</a>
     </section>)}</div>
     <p>Replace the fictional example row in each template before importing.</p>
-    <button disabled={state.pending || !slots.some(slot => files[slot])} onClick={() => read(files)}>Compare files</button>
+    <button disabled={state.pending || !slots.some(slot => files[slot])}
+      onClick={event => requestRead(event.currentTarget, files)}>Compare files</button>
+    {replacement && <section className="reload-warning" aria-label="Replace files">
+      <p ref={warning} tabIndex={-1} role="alert">Loading new files clears {approvals.size} {approvals.size === 1 ? "approval" : "approvals"}. Download your copies first.</p>
+      <button onClick={() => {
+        setReplacement(undefined)
+        void read(replacement.files)
+      }}>Load anyway</button>
+      <button onClick={() => {
+        setReplacement(undefined)
+        replacement.trigger.focus()
+      }}>Keep working</button>
+    </section>}
     <div role="status">{state.pending ? "Reading files…" : session && <h2>{heading}.</h2>}</div>
     {session && !state.pending && <>
       {slots.map(slot => {
