@@ -1,0 +1,11 @@
+{
+  "name": "menusafe",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "test": "node --test",
+    "flow": "node scripts/flow.mjs",
+    "check": "node scripts/flow.mjs check"
+  }
+}

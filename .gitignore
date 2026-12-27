@@ -1,0 +1,7 @@
+node_modules/
+.flow/
+.env*
+!.env.example
+dist/
+build/
+coverage/

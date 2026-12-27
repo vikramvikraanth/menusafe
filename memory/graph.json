@@ -1,0 +1,164 @@
+{
+  "nodes": [
+    {
+      "id": "brief",
+      "type": "source",
+      "title": "MenuSafe brief",
+      "body": "Solo contest entry. Only fictional data.",
+      "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "deadline",
+      "type": "risk",
+      "title": "Workshop date and deadline",
+      "body": "The workshop date and submission deadline are unknown. Confirm both before assigning calendar dates.",
+      "source": "User-provided MenuSafe brief",
+      "status": "open",
+      "supersededBy": null
+    },
+    {
+      "id": "audience",
+      "type": "fact",
+      "title": "Small UK takeaways",
+      "body": "Owners need to compare published website and delivery menus with their real recipes.",
+      "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "gap",
+      "type": "decision",
+      "title": "Published menu discrepancies",
+      "body": "Existing products recalculate allergens when ingredients change. Compare each published claim with recipe evidence and show proof.",
+      "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "csv",
+      "type": "component",
+      "title": "CSV input",
+      "body": "Import recipes and published menu claims from CSV. Use fictional examples only.",
+      "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "rules",
+      "type": "constraint",
+      "title": "Fixed allergen rules",
+      "body": "Derive allergens deterministically. AI never decides allergens. Missing data always yields Needs review and never safe.",
+      "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "lists",
+      "type": "decision",
+      "title": "Jurisdiction",
+      "body": "Start with the UK 14 allergens. Offer the India FSSAI list as an option.",
+      "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "approval",
+      "type": "constraint",
+      "title": "Owner approval",
+      "body": "The owner approves every correction.",
+      "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "scope",
+      "type": "constraint",
+      "title": "Product scope",
+      "body": "Exclude login, payments, photo scanning, live delivery-app connections and mobile apps.",
+      "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "platform",
+      "type": "constraint",
+      "title": "Runtime",
+      "body": "Node 22, ES modules, zero npm dependencies, Windows first and Linux CI. Keep the setup small and readable.",
+      "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "contest",
+      "type": "fact",
+      "title": "Contest scoring",
+      "body": "Lifecycle coverage and depth 30, Codex capability use and fit 25, model and reasoning-effort discipline 20, working result and craft 15, problem and originality 10.",
+      "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "stages",
+      "type": "constraint",
+      "title": "Lifecycle",
+      "body": "Understand, Plan, Build, Test, Review, Document, Ship, Automate. Record only observed evidence and leave unknown values null.",
+      "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "gap",
+      "to": "audience",
+      "type": "supports"
+    },
+    {
+      "from": "gap",
+      "to": "csv",
+      "type": "depends_on"
+    },
+    {
+      "from": "rules",
+      "to": "gap",
+      "type": "constrains"
+    },
+    {
+      "from": "lists",
+      "to": "rules",
+      "type": "constrains"
+    },
+    {
+      "from": "approval",
+      "to": "gap",
+      "type": "constrains"
+    },
+    {
+      "from": "scope",
+      "to": "csv",
+      "type": "constrains"
+    },
+    {
+      "from": "deadline",
+      "to": "stages",
+      "type": "constrains"
+    },
+    {
+      "from": "stages",
+      "to": "contest",
+      "type": "supports"
+    },
+    {
+      "from": "gap",
+      "to": "brief",
+      "type": "derived_from"
+    },
+    {
+      "from": "platform",
+      "to": "csv",
+      "type": "constrains"
+    }
+  ]
+}

@@ -1,0 +1,457 @@
+[
+  {
+    "id": "deadline",
+    "title": "Confirm the workshop date and submission deadline",
+    "stage": "Understand",
+    "day": 1,
+    "dependsOn": [],
+    "paths": [],
+    "acceptance": "Record the organiser’s confirmation, timezone and source, then update the deadline risk.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Handle a focused check or record a human action."
+  },
+  {
+    "id": "owner",
+    "title": "Ask a takeaway owner about menu checks",
+    "stage": "Understand",
+    "day": 1,
+    "dependsOn": [
+      "deadline"
+    ],
+    "paths": [
+      "docs/owner-notes.md"
+    ],
+    "acceptance": "Record actual feedback on a fictional discrepancy, with consent and no identifying details.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Handle a focused check or record a human action."
+  },
+  {
+    "id": "rules-source",
+    "title": "Verify the two allergen lists",
+    "stage": "Understand",
+    "day": 1,
+    "dependsOn": [
+      "deadline"
+    ],
+    "paths": [
+      "docs/rule-sources.md"
+    ],
+    "acceptance": "Cite dated official UK and India sources, their scope and any unresolved differences.",
+    "verify": [],
+    "suggestedModel": "gpt-6.3-astra",
+    "effort": "high",
+    "reason": "Resolve rule boundaries and ambiguous inputs across sources."
+  },
+  {
+    "id": "contract",
+    "title": "Specify CSV and proof fields",
+    "stage": "Plan",
+    "day": 2,
+    "dependsOn": [
+      "owner",
+      "rules-source"
+    ],
+    "paths": [
+      "docs/contract.md"
+    ],
+    "acceptance": "Map recipe rows to website and delivery claims. Define missing fields, matches and owner approval using fictional examples.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Handle a focused check or record a human action."
+  },
+  {
+    "id": "schedule",
+    "title": "Schedule a Codex progress check",
+    "stage": "Plan",
+    "day": 2,
+    "dependsOn": [
+      "contract"
+    ],
+    "paths": [
+      "docs/schedule.md"
+    ],
+    "acceptance": "Create a scheduled Codex check before the confirmed deadline. Record its schedule ID and instructions to report stale work and missing evidence.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Handle a focused check or record a human action."
+  },
+  {
+    "id": "fixtures",
+    "title": "Create fictional CSV fixtures",
+    "stage": "Build",
+    "day": 2,
+    "dependsOn": [
+      "contract"
+    ],
+    "paths": [
+      "fixtures",
+      "test/product/fixtures.test.mjs"
+    ],
+    "acceptance": "Cover a match, a mismatch per channel and missing values. Check fixture headers and row counts.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/product/fixtures.test.mjs"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Implement and test a bounded change against the CSV contract."
+  },
+  {
+    "id": "csv",
+    "title": "Parse CSV input",
+    "stage": "Build",
+    "day": 3,
+    "dependsOn": [
+      "fixtures"
+    ],
+    "paths": [
+      "src/csv.mjs",
+      "test/product/csv.test.mjs"
+    ],
+    "acceptance": "Test quoted fields, Windows line endings, malformed rows and missing headers.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/product/csv.test.mjs"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Implement and test a bounded change against the CSV contract."
+  },
+  {
+    "id": "uk",
+    "title": "Derive UK allergens",
+    "stage": "Build",
+    "day": 3,
+    "dependsOn": [
+      "contract"
+    ],
+    "paths": [
+      "src/uk.mjs",
+      "test/product/uk.test.mjs"
+    ],
+    "acceptance": "Test all 14 entries against the cited rules and flag unknown ingredients for review.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/product/uk.test.mjs"
+      ]
+    ],
+    "suggestedModel": "gpt-6.3-astra",
+    "effort": "high",
+    "reason": "Resolve rule boundaries and ambiguous inputs across sources."
+  },
+  {
+    "id": "india",
+    "title": "Add the optional FSSAI list",
+    "stage": "Build",
+    "day": 4,
+    "dependsOn": [
+      "uk"
+    ],
+    "paths": [
+      "src/india.mjs",
+      "test/product/india.test.mjs"
+    ],
+    "acceptance": "Test the sourced India list and its differences from the UK default.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/product/india.test.mjs"
+      ]
+    ],
+    "suggestedModel": "gpt-6.3-astra",
+    "effort": "high",
+    "reason": "Resolve rule boundaries and ambiguous inputs across sources."
+  },
+  {
+    "id": "compare",
+    "title": "Compare both menu channels",
+    "stage": "Build",
+    "day": 4,
+    "dependsOn": [
+      "csv",
+      "uk"
+    ],
+    "paths": [
+      "src/compare.mjs",
+      "test/product/compare.test.mjs"
+    ],
+    "acceptance": "Show recipe and menu row references for omissions and extra declarations. Missing data yields Needs review.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/product/compare.test.mjs"
+      ]
+    ],
+    "suggestedModel": "gpt-6.3-astra",
+    "effort": "high",
+    "reason": "Resolve rule boundaries and ambiguous inputs across sources."
+  },
+  {
+    "id": "approval",
+    "title": "Require explicit owner approval",
+    "stage": "Build",
+    "day": 5,
+    "dependsOn": [
+      "compare"
+    ],
+    "paths": [
+      "src/approval.mjs",
+      "test/product/approval.test.mjs"
+    ],
+    "acceptance": "Test that only individually approved corrections enter the export.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/product/approval.test.mjs"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Implement and test a bounded change against the CSV contract."
+  },
+  {
+    "id": "report",
+    "title": "Render the discrepancy report",
+    "stage": "Build",
+    "day": 5,
+    "dependsOn": [
+      "approval",
+      "india"
+    ],
+    "paths": [
+      "src/report.mjs",
+      "test/product/report.test.mjs"
+    ],
+    "acceptance": "Display each channel, evidence, review state and approval status with escaped CSV content.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/product/report.test.mjs"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Implement and test a bounded change against the CSV contract."
+  },
+  {
+    "id": "entry",
+    "title": "Connect the local CSV workflow",
+    "stage": "Build",
+    "day": 6,
+    "dependsOn": [
+      "report"
+    ],
+    "paths": [
+      "src/main.mjs",
+      "test/product/entry.test.mjs"
+    ],
+    "acceptance": "Exercise the normal entry point with fictional CSVs, UK default and India selection.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/product/entry.test.mjs"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Implement and test a bounded change against the CSV contract."
+  },
+  {
+    "id": "missing",
+    "title": "Test incomplete data end to end",
+    "stage": "Test",
+    "day": 6,
+    "dependsOn": [
+      "entry"
+    ],
+    "paths": [
+      "test/product/missing.test.mjs"
+    ],
+    "acceptance": "Omit each required field in turn. Assert Needs review and no safe label for both channels.",
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/product/missing.test.mjs"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Implement and test a bounded change against the CSV contract."
+  },
+  {
+    "id": "effort-low",
+    "title": "Review missing-data handling at low effort",
+    "stage": "Review",
+    "day": 7,
+    "dependsOn": [
+      "missing"
+    ],
+    "paths": [
+      "docs/review-low.md"
+    ],
+    "acceptance": "Use the same frozen input and prompt as the high-effort run. Record actual findings and run evidence.",
+    "verify": [],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "low",
+    "reason": "Hold the model fixed to isolate reasoning effort on the same review."
+  },
+  {
+    "id": "effort-high",
+    "title": "Repeat the same review at high effort",
+    "stage": "Review",
+    "day": 7,
+    "dependsOn": [
+      "missing"
+    ],
+    "paths": [
+      "docs/review-high.md"
+    ],
+    "acceptance": "Use the identical prompt and snapshot in a fresh session. Record actual findings and run evidence.",
+    "verify": [],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "high",
+    "reason": "Hold the model fixed to isolate reasoning effort on the same review."
+  },
+  {
+    "id": "compare-effort",
+    "title": "Compare the two review runs",
+    "stage": "Review",
+    "day": 7,
+    "dependsOn": [
+      "effort-low",
+      "effort-high"
+    ],
+    "paths": [
+      "docs/effort.md"
+    ],
+    "acceptance": "Compare reproducible findings, false positives and known costs. Leave unavailable counts unknown.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Handle a focused check or record a human action."
+  },
+  {
+    "id": "owner-review",
+    "title": "Walk through the report with an owner",
+    "stage": "Review",
+    "day": 8,
+    "dependsOn": [
+      "compare-effort"
+    ],
+    "paths": [
+      "docs/walkthrough.md"
+    ],
+    "acceptance": "Record actual feedback on the proof and approval flow using fictional data.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Handle a focused check or record a human action."
+  },
+  {
+    "id": "guide",
+    "title": "Write the owner guide",
+    "stage": "Document",
+    "day": 8,
+    "dependsOn": [
+      "owner-review"
+    ],
+    "paths": [
+      "docs/guide.md"
+    ],
+    "acceptance": "Explain CSV fields, evidence, review, approvals and jurisdiction limits using verified examples.",
+    "verify": [],
+    "suggestedModel": "gpt-6.1-terra",
+    "effort": "low",
+    "reason": "Summarise verified material for the intended audience."
+  },
+  {
+    "id": "run-check",
+    "title": "Verify the scheduled Codex check ran",
+    "stage": "Automate",
+    "day": 9,
+    "dependsOn": [
+      "schedule",
+      "guide"
+    ],
+    "paths": [
+      "docs/check-run.md"
+    ],
+    "acceptance": "Capture the actual scheduled run reference and its findings.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Handle a focused check or record a human action."
+  },
+  {
+    "id": "demo",
+    "title": "Record the demo video",
+    "stage": "Document",
+    "day": 9,
+    "dependsOn": [
+      "guide"
+    ],
+    "paths": [
+      "submission/demo.mp4"
+    ],
+    "acceptance": "Show both channels, missing data and owner approval. Verify playback and record the video location.",
+    "verify": [],
+    "suggestedModel": "gpt-6.1-terra",
+    "effort": "low",
+    "reason": "Summarise verified material for the intended audience."
+  },
+  {
+    "id": "pack",
+    "title": "Assemble the contest evidence pack",
+    "stage": "Ship",
+    "day": 10,
+    "dependsOn": [
+      "demo",
+      "run-check"
+    ],
+    "paths": [
+      "submission/evidence.md"
+    ],
+    "acceptance": "Map real runs and artifacts to the eight stages and five scoring criteria. Identify gaps.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Handle a focused check or record a human action."
+  },
+  {
+    "id": "submit",
+    "title": "Check the final submission",
+    "stage": "Ship",
+    "day": 10,
+    "dependsOn": [
+      "pack"
+    ],
+    "paths": [
+      "submission/checklist.md"
+    ],
+    "acceptance": "Confirm the deadline, required files, video access, test results and submission receipt.",
+    "verify": [],
+    "suggestedModel": "gpt-6-luna",
+    "effort": "low",
+    "reason": "Handle a focused check or record a human action."
+  }
+]
