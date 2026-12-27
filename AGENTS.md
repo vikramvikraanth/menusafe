@@ -21,6 +21,8 @@ browser, approvals, exports and missing data tests. Day 3 covers review, fixes, 
 CI, scheduling, Playwright Chromium, axe and manual accessibility checks. Day 4
 covers release and submission. Confirm both dates with organiser evidence before submission.
 
+Product code follows menusafe-solid. Add no extra layers solely to satisfy a principle.
+
 Use menusafe-task-loop for task selection and leases, menusafe-evidence for every
 run and correction, and menusafe-allergen-rules for rules, matching, comparison,
 approval and exports. Use playwright-automation for browser tests and

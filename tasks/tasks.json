@@ -266,7 +266,8 @@
   {
     "id": "uk",
     "skills": [
-      "menusafe-allergen-rules"
+      "menusafe-allergen-rules",
+      "menusafe-solid"
     ],
     "title": "Implement and test the UK 14 rules",
     "stage": "Build",
@@ -300,7 +301,8 @@
   {
     "id": "csv",
     "skills": [
-      "menusafe-allergen-rules"
+      "menusafe-allergen-rules",
+      "menusafe-solid"
     ],
     "title": "Parse CSVs and prepare fictional demo inputs",
     "stage": "Build",
@@ -335,7 +337,8 @@
   {
     "id": "compare",
     "skills": [
-      "menusafe-allergen-rules"
+      "menusafe-allergen-rules",
+      "menusafe-solid"
     ],
     "title": "Compare website and delivery claims",
     "stage": "Build",
@@ -370,7 +373,8 @@
   {
     "id": "session",
     "skills": [
-      "menusafe-allergen-rules"
+      "menusafe-allergen-rules",
+      "menusafe-solid"
     ],
     "title": "Manage immutable session transitions",
     "stage": "Build",
@@ -404,7 +408,8 @@
   {
     "id": "india",
     "skills": [
-      "menusafe-allergen-rules"
+      "menusafe-allergen-rules",
+      "menusafe-solid"
     ],
     "title": "Offer the FSSAI option",
     "stage": "Build",
@@ -441,7 +446,8 @@
     "skills": [
       "menusafe-allergen-rules",
       "accessibility-testing",
-      "impeccable"
+      "impeccable",
+      "menusafe-solid"
     ],
     "title": "Build the static browser interface",
     "stage": "Build",
@@ -476,7 +482,8 @@
     "id": "approval",
     "skills": [
       "menusafe-allergen-rules",
-      "impeccable"
+      "impeccable",
+      "menusafe-solid"
     ],
     "title": "Require individual owner approval",
     "stage": "Build",
@@ -512,7 +519,8 @@
     "id": "export",
     "skills": [
       "menusafe-allergen-rules",
-      "impeccable"
+      "impeccable",
+      "menusafe-solid"
     ],
     "title": "Download corrected menus and history",
     "stage": "Build",
@@ -547,7 +555,8 @@
   {
     "id": "missing",
     "skills": [
-      "menusafe-allergen-rules"
+      "menusafe-allergen-rules",
+      "menusafe-solid"
     ],
     "title": "Test incomplete data end to end",
     "stage": "Test",
@@ -646,7 +655,8 @@
     "skills": [
       "menusafe-allergen-rules",
       "accessibility-testing",
-      "impeccable"
+      "impeccable",
+      "menusafe-solid"
     ],
     "title": "Run a Codex code review",
     "stage": "Review",
@@ -691,7 +701,8 @@
     "skills": [
       "menusafe-allergen-rules",
       "accessibility-testing",
-      "impeccable"
+      "impeccable",
+      "menusafe-solid"
     ],
     "title": "Resolve review and browser findings",
     "stage": "Review",

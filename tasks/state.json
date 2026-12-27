@@ -22,10 +22,10 @@
   },
   "setup": {
     "status": "done",
-    "agent": "codex-review",
-    "fingerprint": "38cfcfaad650ec44afc2449c596f3777245cd4eb2cc274712f155256e6513b33",
-    "completedAt": "2026-12-27T19:17:47.626Z",
-    "tokenHash": "87cc0c6c198aa0b1503c9aec8d57aa35f093b4571f4806f9cad299a62755463a",
+    "agent": "codex",
+    "fingerprint": "8ce4e88580b194ac6d11a5e42a41d887b668cf10972beca5c06edc8bbc8f0ff8",
+    "completedAt": "2026-12-27T19:40:14.779Z",
+    "tokenHash": "5fb5f66fc8c52eca991fb11bbd7ecf0e1e0fece3d90d03c3e799a52dce4160b8",
     "manualEvidence": null,
     "verify": [
       [
@@ -147,9 +147,9 @@
   "uk": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "f8523de1483320186a13178adc46aed4f6170eff7aa81981c827d7fd49bc9a80",
-    "completedAt": "2026-12-27T19:34:37.219Z",
-    "tokenHash": "5ab1c7f1d8b45adf35d61d59ee1dd955138a3c23922b66f5af20035d34bcad4d",
+    "fingerprint": "8ada656b18838a28ca87608ea41be4ad7b502ce89b7657cdd2508c89f63995b8",
+    "completedAt": "2026-12-27T19:40:44.018Z",
+    "tokenHash": "be23cefb3be4cc6bdcbe24eec5a3cfb1f810143dec59265b698791b9329a921e",
     "manualEvidence": null,
     "verify": [
       [
