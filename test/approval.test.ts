@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { active, decide } from "../src/approval"
+import { active, decide, describeEdit } from "../src/approval"
 import { parse } from "../src/csv"
 import { demo } from "../src/demo-data"
 import { UK } from "../src/rules"
@@ -21,6 +21,20 @@ function accept(session: Session, decision: Decision) {
   if (!result.ok) throw Error(result.issues[0].message)
   return result.value
 }
+
+it("describes the exact field, line and file for all six changes", () => {
+  const examples = [
+    "Add milk to contains", "Add sesame to may_contain", "Move celery from may_contain to contains",
+    "Move sesame from contains to may_contain", "Remove fish from contains", "Remove fish from may_contain"
+  ]
+  for (const instruction of examples) {
+    const finding = changes.find(f => describeEdit(f).startsWith(instruction + " on line "))
+    expect(finding).toBeDefined()
+    const row = finding!.menu[0]
+    expect(describeEdit(finding!)).toBe(instruction + " on line " + row.line + " of " + row.file +
+      ". Your original file is not changed.")
+  }
+})
 
 it("approves one edit, revokes it independently and preserves original rows", () => {
   const first = accept(initial, command)

@@ -1,5 +1,19 @@
 import { isFormulaLike } from "./formula"
-import type { Decision, Issue, Result, Session } from "./types"
+import type { Decision, Finding, Issue, Result, Session } from "./types"
+
+export function describeEdit(finding: Extract<Finding, { kind: "Change" }>): string {
+  const { token, label } = finding
+  const { file, line } = finding.menu[0]
+  const instructions = {
+    "Omission": "Add " + token + " to contains",
+    "Missing precaution": "Add " + token + " to may_contain",
+    "Understated presence": "Move " + token + " from may_contain to contains",
+    "Overstated presence": "Move " + token + " from contains to may_contain",
+    "Possible over-declaration": "Remove " + token + " from contains",
+    "Unsupported precaution": "Remove " + token + " from may_contain"
+  }
+  return instructions[label] + " on line " + line + " of " + file + ". Your original file is not changed."
+}
 
 export function active(session: Session): ReadonlyMap<string, Decision> {
   const edits = new Map<string, Decision>()

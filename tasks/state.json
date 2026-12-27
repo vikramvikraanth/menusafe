@@ -254,9 +254,9 @@
   "approval": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "e8363510306ffdbf4450a0faa2ff621737d0f9e986062f98365fd6047890b851",
-    "completedAt": "2026-12-27T20:24:31.469Z",
-    "tokenHash": "2f46b18afacf88f2ffe2a93f21ffb224a74a3bed429e0a385dc433c4d50a6b8d",
+    "fingerprint": "329b28d557151b4b40c55fef168353feb842cc265436d380795e31032a1a5747",
+    "completedAt": "2026-12-27T20:35:26.141Z",
+    "tokenHash": "3dd73f8f639a802db955a4f910e1e362bbb646c872c6f41cf258c83f25513978",
     "manualEvidence": null,
     "verify": [
       [
