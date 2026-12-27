@@ -20,6 +20,7 @@ th, tr:has(details[open]) { background: #f1f4f7 }
 td:last-child { width: 32% }
 code { white-space: pre-wrap }
 @media (max-width: 720px) {
+  caption { display: block; width: 100% }
   table, tbody, tr, td { display: block }
   thead { position: absolute; clip-path: inset(100%) }
   tr { border-top: 2px solid #174c82; padding: 8px 0 }

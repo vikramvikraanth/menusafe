@@ -16,11 +16,10 @@ function template(slot: Slot) {
   return "data:text/csv;charset=utf-8," + encodeURIComponent(text)
 }
 
-function message(f: Finding) {
+function message(f: Exclude<Finding, { kind: "Needs review" }>) {
   const menu = "Your " + f.channel + " menu"
   const name = f.token.replaceAll("_", " ")
   if (f.kind === "Match") return menu + " and recipe records agree about " + name + "."
-  if (f.kind === "Needs review") return problem(f.issues[0])
   const checks = " Check with your supplier and kitchen before changing the warning."
   switch (f.label) {
     case "Omission": return menu + " leaves out " + name + " listed in the recipe. Review adding it."
@@ -32,13 +31,25 @@ function message(f: Finding) {
   }
 }
 
+function problems(issues: readonly Issue[]) {
+  const emptyCells = issues.filter(issue => issue.code === "missing" && issue.field)
+  const visible = issues.filter(issue => issue.code === "missing" || !emptyCells.some(empty =>
+    empty.file === issue.file && empty.line === issue.line && empty.field === issue.field
+  ))
+  return [...new Set(visible.map(problem))]
+}
+
 function problem(issue: Issue) {
   const location = issue.file + (issue.line ? " line " + issue.line : "")
+  if (issue.field === "complete" && issue.line && issue.line > 1) {
+    return location + ": Set complete to YES only after you have checked the ingredient. Then load the file again."
+  }
   if (issue.code === "missing" && issue.field && issue.line && issue.line > 1) {
     const hint = ["contains", "may_contain"].includes(issue.field) ? ", using NONE only if it was checked" : ""
     return location + ": " + issue.field + " is empty. Fill it in" + hint + ", then load the file again."
   }
-  return location + ": " + issue.message.replace(/\.$/, "") + ". " + issue.recovery
+  const field = issue.field ? issue.field + ": " : ""
+  return location + ": " + field + issue.message.replace(/\.$/, "") + ". " + issue.recovery
 }
 
 function Sources({ rows, title, inputs, finding }: {
@@ -48,20 +59,31 @@ function Sources({ rows, title, inputs, finding }: {
     {rows.length ? rows.map(row => {
       const input = inputs[row.slot]
       if (!input.ok) return null
-      return <div key={row.line}><h3>{row.file} ? Line {row.line}</h3>
-        <dl>{input.value.header.cells.map((field, index) => {
-          const value = row.cells[index]
-          const relevant = finding.kind === "Needs review"
-            ? finding.issues.some(i => i.file === row.file && i.line === row.line && i.field === field) ||
-              (row.slot === "recipes" && field === "contains" && value.trim() !== "NONE" && !!value.trim())
-            : (field === "contains" || field === "may_contain") &&
-              (value.trim().split("|").includes(finding.token) ||
-                (row.slot !== "recipes" && finding.observed === "Not declared") ||
-                (row.slot === "recipes" && finding.expected === "Not declared")) ||
-              (finding.token === "sulphites" && field.startsWith("so2_"))
-          return <div key={field}><dt>{field}</dt><dd>{relevant
-            ? <strong className="proof">{value || "Empty"}</strong> : value || "Empty"}</dd></div>
-        })}</dl>
+      const fields = input.value.header.cells
+      const first = ["ingredient_name", "contains", "may_contain", "source_ref"]
+      const measured = fields.some((field, index) => field.startsWith("so2_") && row.cells[index].trim() !== "NONE")
+      const extra = fields.filter(field => !first.includes(field) && (
+        (field.startsWith("so2_") && (measured || finding.token === "sulphites")) ||
+        (finding.kind === "Needs review" && finding.issues.some(i =>
+          i.file === row.file && i.line === row.line && i.field === field))))
+      function cell(field: string) {
+        const value = row.cells[fields.indexOf(field)]
+        const relevant = finding.kind === "Needs review"
+          ? finding.issues.some(i => i.file === row.file && i.line === row.line && i.field === field) ||
+            (row.slot === "recipes" && field === "contains" && value.trim() !== "NONE" && !!value.trim())
+          : (field === "contains" || field === "may_contain") &&
+            (value.trim().split("|").includes(finding.token) ||
+              (row.slot !== "recipes" && finding.observed === "Not declared") ||
+              (row.slot === "recipes" && finding.expected === "Not declared")) ||
+            (finding.token === "sulphites" && field.startsWith("so2_"))
+        return <div key={field}><dt>{field}</dt><dd>{relevant
+          ? <strong className="proof">{value || "Empty"}</strong> : value || "Empty"}</dd></div>
+      }
+      return <div key={row.line}><h3>{row.file}, Line {row.line}</h3>
+        {row.slot === "recipes" ? <>
+          <dl>{[...first, ...extra].map(cell)}</dl>
+          <details><summary>Show full row</summary><dl>{fields.map(cell)}</dl></details>
+        </> : <dl>{fields.map(cell)}</dl>}
       </div>
     }) : <p>No matching row</p>}
   </section>
@@ -114,8 +136,8 @@ function Review({ findings, inputs }: { findings: readonly Finding[], inputs: In
     </tr>
     {expanded && <tr className="evidence"><td colSpan={6}>
       {f.kind === "Needs review" ? <>
-        <p>{problem(f.issues[0])}</p>
-        {known.length > 0 && <p>Known allergens ? {known.join(", ")}</p>}
+        {problems(f.issues).map(text => <p key={text}>{text}</p>)}
+        {known.length > 0 && <p>Known allergens: {known.join(", ")}</p>}
         <details><summary>All affected allergens ({tokens.length})</summary>{tokens.join(", ")}</details>
       </> : <p>{message(f)}</p>}
       <div className="sources">
@@ -165,7 +187,7 @@ export function App() {
     const parts: string[] = []
     if (differences) parts.push(differences === 1 ? "one difference" : differences + " differences")
     if (reviews) parts.push(reviews === 1 ? "one dish to review" : reviews + " dishes to review")
-    return "your " + channel + " menu " + (parts.length ? "has " + parts.join(" and ") : "matches the recipe records")
+    return "Your " + channel + " menu " + (parts.length ? "has " + parts.join(" and ") : "matches the recipe records")
   }
   const descriptions = (["website", "delivery"] as const).filter(slot => !failed.includes(slot) && !failed.includes("recipes"))
     .map(slot => summary(slot))
@@ -173,7 +195,7 @@ export function App() {
     const result = session!.inputs[slot]
     return result.ok ? result.value.header.file : result.issues[0].file
   }).join(" and ") +
-    (descriptions.length ? ". " + descriptions.join(" and ") : "") : descriptions.join(" and ")
+    (descriptions.length ? ". " + descriptions.join(". ") : "") : descriptions.join(". ")
   return <main aria-busy={state.pending}>
     <header><h1>MenuSafe</h1><span>UK · 14 allergen groups</span></header>
     <p>Compare your website and delivery menus with your recipe records.</p>
@@ -186,13 +208,13 @@ export function App() {
     </section>)}</div>
     <p>Replace the fictional example row in each template before importing.</p>
     <button disabled={state.pending || !slots.some(slot => files[slot])} onClick={() => read(files)}>Compare files</button>
-    <div role="status">{state.pending ? "Reading files…" : session && <h2>{heading.charAt(0).toUpperCase() + heading.slice(1)}.</h2>}</div>
+    <div role="status">{state.pending ? "Reading files…" : session && <h2>{heading}.</h2>}</div>
     {session && !state.pending && <>
       {slots.map(slot => {
         const result = session.inputs[slot]
         const issues = result.ok ? [...result.value.warnings, ...result.value.issues] : result.issues
         return <section key={slot}><b>{slot}</b> · {result.ok ? result.value.header.file : result.issues[0].file}
-          {issues.map((i,n) => <p key={n}>{i.line && "Line " + i.line + " · "}{i.field} {i.message} {i.recovery}</p>)}
+          {problems(issues).map(text => <p key={text}>{text}</p>)}
         </section>
       })}
       {changes.length > 0 && <Review inputs={session.inputs} findings={changes}/>}
