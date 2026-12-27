@@ -1,6 +1,6 @@
 # MenuSafe progress
 
-13 of 33 complete
+14 of 33 complete
 
 | Day | Stage | Task | Title | Status |
 | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@
 | 2 | Build | session | Manage immutable session transitions | done |
 | 2 | Build | india | Offer the FSSAI option | pending |
 | 2 | Build | browser | Build the static browser interface | done |
-| 2 | Build | approval | Require individual owner approval | pending |
+| 2 | Build | approval | Require individual owner approval | done |
 | 2 | Build | export | Download corrected menus and history | pending |
 | 2 | Test | missing | Test incomplete data end to end | pending |
 | 3 | Test | browser-test | Verify browser flow, accessibility and mobile layout | pending |
