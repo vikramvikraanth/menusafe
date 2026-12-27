@@ -206,5 +206,8 @@
         "--noEmit"
       ]
     ]
+  },
+  "ci": {
+    "status": "pending"
   }
 }
