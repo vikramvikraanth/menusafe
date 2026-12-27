@@ -837,7 +837,7 @@
     "day": 3,
     "priority": "must",
     "dependsOn": [
-      "fix"
+      "setup"
     ],
     "paths": [
       ".github/workflows/ci.yml"

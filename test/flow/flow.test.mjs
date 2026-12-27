@@ -181,7 +181,7 @@ test('expired tokens fail on all lease operations and after reclaim', t => {
 
 test('manual evidence, idempotence, deterministic progress and stale detection', t => {
   const { run, read, write, invoke } = fixture(t, [task('a', 'folder')]);
-  write('folder/item', 'first');
+  write('folder/item', 'first\r\n');
   const { token } = claim(run);
   assert.throws(() => run('done', 'a', '--token', token), /manual-evidence/);
   finish(run, token);
@@ -198,6 +198,8 @@ test('manual evidence, idempotence, deterministic progress and stale detection',
   run('progress');
   assert.equal(read('tasks/state.json'), state);
   assert.equal(read('PROGRESS.md'), progress);
+  write('folder/item', 'first\n');
+  assert.equal(invoke('check').status, 0);
   write('folder/item', 'second');
   const stale = invoke('check');
   assert.equal(stale.status, 1);

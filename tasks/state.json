@@ -1,31 +1,14 @@
 {
   "brain": {
-    "status": "done",
-    "agent": "codex",
-    "fingerprint": "55e64f21aa3b65bb2fcb27a32c892854e8c60f2afe0652187eea8df501218dd7",
-    "completedAt": "2026-12-27T18:50:01.920Z",
-    "tokenHash": "a54efe21e0b09304e3911434c67e6455614da5f7f9c9cf85925d55d344652e66",
-    "manualEvidence": null,
-    "verify": [
-      [
-        "node",
-        "--test",
-        "test/flow/flow.test.mjs"
-      ],
-      [
-        "node",
-        "scripts/flow.mjs",
-        "brain",
-        "check"
-      ]
-    ]
+    "status": "pending",
+    "reason": "Reverify normalized LF fingerprints"
   },
   "setup": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "8ce4e88580b194ac6d11a5e42a41d887b668cf10972beca5c06edc8bbc8f0ff8",
-    "completedAt": "2026-12-27T19:40:14.779Z",
-    "tokenHash": "5fb5f66fc8c52eca991fb11bbd7ecf0e1e0fece3d90d03c3e799a52dce4160b8",
+    "fingerprint": "4044b8f14769c0b98afdab936bb42dba1e9ec7bc8c3f5ada7318a4c339d34b78",
+    "completedAt": "2026-12-27T19:54:04.919Z",
+    "tokenHash": "b4d31dd0332e7c80b3e6c3a00a03cb49ae3c1c33a33934b17d10ffa6df4e36a9",
     "manualEvidence": null,
     "verify": [
       [
@@ -130,19 +113,8 @@
     ]
   },
   "design": {
-    "status": "done",
-    "agent": "codex",
-    "fingerprint": "8abaca736ccfa7d5f76341b9e2c5fd2229ff222de15431ef766cdbee0be5af37",
-    "completedAt": "2026-12-27T19:41:49.498Z",
-    "tokenHash": "5fa7716b93d976235fd88cb1b05139573f99e5f005df517d924d42aa28954acf",
-    "manualEvidence": null,
-    "verify": [
-      [
-        "node",
-        "-e",
-        "for(const f of ['PRODUCT.md','DESIGN.md']) if(!require('node:fs').readFileSync(f,'utf8').trim()) process.exit(1)"
-      ]
-    ]
+    "status": "pending",
+    "reason": "Reverify normalized LF fingerprints"
   },
   "uk": {
     "status": "done",

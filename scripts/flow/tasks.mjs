@@ -37,7 +37,11 @@ function fingerprint(task, checkout) {
         visit(name + '/' + child);
       }
     } else if (stat?.isFile()) {
-      digest.update(hash(fs.readFileSync(file)));
+      const bytes = fs.readFileSync(file);
+      const text = bytes.toString('utf8');
+      const normalized = !bytes.includes(0) && Buffer.from(text).equals(bytes)
+        ? text.replaceAll('\r\n', '\n') : bytes;
+      digest.update(hash(normalized));
     } else if (stat) throw Error('Unsupported file ' + name);
   }
   digest.update(JSON.stringify(task));
