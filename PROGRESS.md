@@ -1,6 +1,6 @@
 # MenuSafe progress
 
-15 of 33 complete
+16 of 33 complete
 
 | Day | Stage | Task | Title | Status |
 | --- | --- | --- | --- | --- |
@@ -21,7 +21,7 @@
 | 2 | Build | browser | Build the static browser interface | done |
 | 2 | Build | approval | Require individual owner approval | done |
 | 2 | Build | export | Download corrected menus and history | done |
-| 2 | Test | missing | Test incomplete data end to end | pending |
+| 2 | Test | missing | Test incomplete data end to end | done |
 | 3 | Test | browser-test | Verify browser flow, accessibility and mobile layout | pending |
 | 3 | Review | owner-review | Invite two or three takeaway owners to try the demo | pending |
 | 3 | Review | review | Run a Codex code review | pending |

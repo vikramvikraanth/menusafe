@@ -292,5 +292,30 @@
         "--noEmit"
       ]
     ]
+  },
+  "missing": {
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "0dc88c0513b66409a7721288edc2f4fd0745c09cfc0993a394569ca05ce0b3f9",
+    "completedAt": "2026-12-27T20:27:47.118Z",
+    "tokenHash": "781df2b1208062aa00b6ec0888b508733f37b4638b20f70822be655d2d1bb9b7",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ]
+    ]
   }
 }
