@@ -346,9 +346,9 @@
   "guide": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "0906f241bbd209c2b62fd686cfdc9867d14a85d30761cc65c3dd2e00def6ca1d",
-    "completedAt": "2026-12-27T21:14:29.660Z",
-    "tokenHash": "71af8904699fa1b0c6f30aac80f038fa365dbf676814092a126c91c72ee6cc76",
+    "fingerprint": "087234ba3a5fda1fc9bc738204cd6f5411af07f6073e29b3e98c4cfe2182f75c",
+    "completedAt": "2026-12-27T21:30:01.475Z",
+    "tokenHash": "5d5f47bf8d4d3931e6763e1efbe53e3cfb25320ed60810ea79538e7fd36d403f",
     "manualEvidence": null,
     "verify": [
       [
@@ -372,5 +372,14 @@
         "build"
       ]
     ]
+  },
+  "review": {
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "428309ec558c34a93c6cbb546aee75e60f5b8b93ec02d9756d1a33ee86c2cc7d",
+    "completedAt": "2026-12-27T21:26:24.715Z",
+    "tokenHash": "3a04be81fc0dca90089c322a16c25f0fd4cc42987227e09c40a0a436f3478cf4",
+    "manualEvidence": "review/codex.md records snapshot 892cc88 and two reproduced findings",
+    "verify": []
   }
 }
