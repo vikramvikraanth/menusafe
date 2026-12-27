@@ -130,8 +130,19 @@
     ]
   },
   "design": {
-    "status": "pending",
-    "reason": "Reverify normalized LF fingerprints"
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "4ae88b0fcf7c050c0aa81293e7a93ee675eb33728a59a090a0dbb57973e4cf2e",
+    "completedAt": "2026-12-27T19:54:45.634Z",
+    "tokenHash": "8851e04ec40191974a5d88c115d6bd020899329451e2790244784f6c25565fb8",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "-e",
+        "for(const f of ['PRODUCT.md','DESIGN.md']) if(!require('node:fs').readFileSync(f,'utf8').trim()) process.exit(1)"
+      ]
+    ]
   },
   "uk": {
     "status": "done",
