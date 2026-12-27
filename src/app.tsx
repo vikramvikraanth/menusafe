@@ -1,9 +1,9 @@
-import { useRef, useState } from "react"
+import { Fragment, useRef, useState } from "react"
 import { demo } from "./demo-data"
 import { parse } from "./csv"
 import { UK } from "./rules"
 import { beginRead, finishRead } from "./session"
-import type { Finding, Inputs, ReadState, Row, Slot, Source } from "./types"
+import type { Finding, Issue, Inputs, ReadState, Row, Slot, Source } from "./types"
 import "./style.css"
 
 const slots = ["recipes", "website", "delivery"] as const
@@ -20,8 +20,7 @@ function message(f: Finding) {
   const menu = "Your " + f.channel + " menu"
   const name = f.token.replaceAll("_", " ")
   if (f.kind === "Match") return menu + " and recipe records agree about " + name + "."
-  if (f.kind === "Needs review") return "To check " + name + " on your " + f.channel +
-    " menu, correct " + f.issues[0].file + " and load it again."
+  if (f.kind === "Needs review") return problem(f.issues[0])
   const checks = " Check with your supplier and kitchen before changing the warning."
   switch (f.label) {
     case "Omission": return menu + " leaves out " + name + " listed in the recipe. Review adding it."
@@ -33,14 +32,56 @@ function message(f: Finding) {
   }
 }
 
-function Sources({ rows, title }: { rows: readonly Row[], title: string }) {
+function problem(issue: Issue) {
+  const location = issue.file + (issue.line ? " line " + issue.line : "")
+  if (issue.code === "missing" && issue.field && issue.line && issue.line > 1) {
+    const hint = ["contains", "may_contain"].includes(issue.field) ? ", using NONE only if it was checked" : ""
+    return location + ": " + issue.field + " is empty. Fill it in" + hint + ", then load the file again."
+  }
+  return location + ": " + issue.message.replace(/\.$/, "") + ". " + issue.recovery
+}
+
+function Sources({ rows, title, inputs, finding }: {
+  rows: readonly Row[], title: string, inputs: Inputs, finding: Finding
+}) {
   return <section><strong>{title}</strong>
-    {rows.length ? rows.map(row => <p key={row.line}>{row.file} · Line {row.line}<br/>
-      <code>{row.cells.join(" | ")}</code></p>) : <p>No matching row</p>}
+    {rows.length ? rows.map(row => {
+      const input = inputs[row.slot]
+      if (!input.ok) return null
+      return <div key={row.line}><h3>{row.file} ? Line {row.line}</h3>
+        <dl>{input.value.header.cells.map((field, index) => {
+          const value = row.cells[index]
+          const relevant = finding.kind === "Needs review"
+            ? finding.issues.some(i => i.file === row.file && i.line === row.line && i.field === field) ||
+              (row.slot === "recipes" && field === "contains" && value.trim() !== "NONE" && !!value.trim())
+            : (field === "contains" || field === "may_contain") &&
+              (value.trim().split("|").includes(finding.token) ||
+                (row.slot !== "recipes" && finding.observed === "Not declared") ||
+                (row.slot === "recipes" && finding.expected === "Not declared")) ||
+              (finding.token === "sulphites" && field.startsWith("so2_"))
+          return <div key={field}><dt>{field}</dt><dd>{relevant
+            ? <strong className="proof">{value || "Empty"}</strong> : value || "Empty"}</dd></div>
+        })}</dl>
+      </div>
+    }) : <p>No matching row</p>}
   </section>
 }
 
-function Review({ findings }: { findings: readonly Finding[] }) {
+function priority(f: Finding) {
+  if (f.kind === "Needs review") return 3
+  if (f.kind !== "Change") return 4
+  const rank = ["Omission", "Understated presence", "Missing precaution"].indexOf(f.label)
+  return rank < 0 ? 4 : rank
+}
+
+function nameOf(row: Row | undefined, inputs: Inputs) {
+  if (!row) return ""
+  const source = inputs[row.slot]
+  return source.ok ? row.cells[source.value.header.cells.indexOf("dish_name")] : ""
+}
+
+function Review({ findings, inputs }: { findings: readonly Finding[], inputs: Inputs }) {
+  const [open, setOpen] = useState<Set<string>>(new Set())
   const groups = new Map<string, Finding[]>()
   for (const f of findings) {
     const key = f.kind === "Needs review" ? JSON.stringify([f.dishId, f.issues.map(i => [i.file,i.line,i.field,i.code])]) : f.key
@@ -50,25 +91,40 @@ function Review({ findings }: { findings: readonly Finding[] }) {
   }
   return <table><caption>Menu comparison</caption><thead><tr>
     {["Dish","Menu","Allergen","Menu claim","Recipe","Status"].map(h => <th key={h} scope="col">{h}</th>)}
-  </tr></thead><tbody>{[...groups.values()].map(group => {
+  </tr></thead><tbody>{[...groups.values()].sort((a, b) => priority(a[0]) - priority(b[0])).map(group => {
     const f = group[0]
     const status = f.kind === "Needs review" ? "⚠ Needs review" : f.kind === "Match" ? "= Match" :
       f.requiresChecks ? "☷ Checks needed" : "✎ Change"
     const channels = [...new Set(group.map(x => x.channel))]
     const tokens = [...new Set(group.map(x => x.token))]
-    return <tr key={f.key}>
-      <td data-label="Dish"><b>{f.dishId}</b> {f.recipe[0]?.cells[1] ?? f.menu[0]?.cells[1]}</td>
+    const expanded = open.has(f.key)
+    const known = [...new Set(group.filter(item => item.kind === "Needs review" && item.knownPresence.length).map(item => item.token))]
+    return <Fragment key={f.key}><tr>
+      <td data-label="Dish"><b>{f.dishId}</b> {nameOf(f.recipe[0] ?? f.menu[0], inputs)}</td>
       <td data-label="Menu">{channels.join(", ")}</td>
       <td data-label="Allergen">{tokens.length > 1 ? tokens.length + " allergens" : f.token.replaceAll("_"," ")}</td>
       <td data-label="Menu claim">{group.length > 1 ? "See evidence" : f.observed}</td>
       <td data-label="Recipe">{f.expected}</td>
-      <td data-label="Status"><details><summary>{status}</summary>
-        {f.kind === "Needs review" && f.issues.map((i,n) => <p key={n}>{i.file} · Line {i.line} · {i.field} — {i.message} {i.recovery}</p>)}
-        {group.map(item => <p key={item.key}>{message(item)}</p>)}
-        {channels.map(channel => <Sources key={channel} title={channel} rows={group.find(x => x.channel === channel)!.menu}/>)}
-        <Sources title="Recipe evidence" rows={f.recipe}/>
-      </details></td>
+      <td data-label="Status"><button aria-expanded={expanded} onClick={() => {
+        const next = new Set(open)
+        if (expanded) next.delete(f.key)
+        else next.add(f.key)
+        setOpen(next)
+      }}>{status}</button></td>
     </tr>
+    {expanded && <tr className="evidence"><td colSpan={6}>
+      {f.kind === "Needs review" ? <>
+        <p>{problem(f.issues[0])}</p>
+        {known.length > 0 && <p>Known allergens ? {known.join(", ")}</p>}
+        <details><summary>All affected allergens ({tokens.length})</summary>{tokens.join(", ")}</details>
+      </> : <p>{message(f)}</p>}
+      <div className="sources">
+        {channels.map(channel => <Sources key={channel} title={channel} inputs={inputs} finding={f}
+          rows={group.find(x => x.channel === channel)!.menu}/>)}
+        <Sources title="Recipe evidence" rows={f.recipe} inputs={inputs} finding={f}/>
+      </div>
+    </td></tr>}
+    </Fragment>
   })}</tbody></table>
 }
 
@@ -101,24 +157,36 @@ export function App() {
   const findings = session?.findings ?? []
   const matches = findings.filter(f => f.kind === "Match")
   const changes = findings.filter(f => f.kind !== "Match")
-  const counts = (channel: string) => {
+  const failed = slots.filter(slot => session && !session.inputs[slot].ok)
+  function summary(channel: "website" | "delivery") {
     const items = changes.filter(f => f.channel === channel)
     const differences = items.filter(f => f.kind === "Change").length
     const reviews = new Set(items.filter(f => f.kind === "Needs review").map(f => f.dishId)).size
-    return differences + " differences, " + reviews + " dishes to review"
+    const parts: string[] = []
+    if (differences) parts.push(differences === 1 ? "one difference" : differences + " differences")
+    if (reviews) parts.push(reviews === 1 ? "one dish to review" : reviews + " dishes to review")
+    return "your " + channel + " menu " + (parts.length ? "has " + parts.join(" and ") : "matches the recipe records")
   }
+  const descriptions = (["website", "delivery"] as const).filter(slot => !failed.includes(slot) && !failed.includes("recipes"))
+    .map(slot => summary(slot))
+  const heading = failed.length ? "Could not load " + failed.map(slot => {
+    const result = session!.inputs[slot]
+    return result.ok ? result.value.header.file : result.issues[0].file
+  }).join(" and ") +
+    (descriptions.length ? ". " + descriptions.join(" and ") : "") : descriptions.join(" and ")
   return <main aria-busy={state.pending}>
     <header><h1>MenuSafe</h1><span>UK · 14 allergen groups</span></header>
     <p>Compare your website and delivery menus with your recipe records.</p>
+    <button disabled={state.pending} onClick={() => read()}>Load demo</button>
+    <p>Your files stay on this device.</p>
     <div className="files">{slots.map(slot => <section key={slot}>
-      <label>{slot} CSV<input type="file" accept=".csv" disabled={state.pending}
+      <label>{{ recipes: "Recipes", website: "Website menu", delivery: "Delivery menu" }[slot]}<input type="file" accept=".csv" disabled={state.pending}
         onChange={e => setFiles({ ...files, [slot]: e.target.files?.[0] })}/></label>
       <a download={slot + ".csv"} href={template(slot)}>Download template</a>
     </section>)}</div>
     <p>Replace the fictional example row in each template before importing.</p>
-    <button disabled={state.pending} onClick={() => read()}>Load demo</button>
     <button disabled={state.pending || !slots.some(slot => files[slot])} onClick={() => read(files)}>Compare files</button>
-    <div role="status">{state.pending ? "Reading files…" : session && <h2>Website has {counts("website")} and delivery has {counts("delivery")}.</h2>}</div>
+    <div role="status">{state.pending ? "Reading files…" : session && <h2>{heading.charAt(0).toUpperCase() + heading.slice(1)}.</h2>}</div>
     {session && !state.pending && <>
       {slots.map(slot => {
         const result = session.inputs[slot]
@@ -127,8 +195,8 @@ export function App() {
           {issues.map((i,n) => <p key={n}>{i.line && "Line " + i.line + " · "}{i.field} {i.message} {i.recovery}</p>)}
         </section>
       })}
-      {changes.length > 0 && <Review findings={changes}/>}
-      {matches.length > 0 && <details><summary>{matches.length} matches</summary><Review findings={matches}/></details>}
+      {changes.length > 0 && <Review inputs={session.inputs} findings={changes}/>}
+      {matches.length > 0 && <details><summary>{matches.length} matches</summary><Review inputs={session.inputs} findings={matches}/></details>}
     </>}
   </main>
 }
