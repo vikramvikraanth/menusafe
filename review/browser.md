@@ -12,7 +12,9 @@ The demo requested only local page assets. The tests saw no further requests dur
 
 ## Accessibility
 
-Ten axe scans covered the start, demo, evidence, reload warning, checks error and rejected file states across both widths. Each scan evaluated 21 to 28 passing rules with zero violations and zero incomplete results. The tests check the URL and page readiness, save JSON under the ignored test-results directory and attach the reports to Playwright results.
+Twelve axe scans covered six states at each width. These were the start, demo, evidence, reload warning, checks error and rejected file states. Each scan evaluated 21 to 28 passing rules with zero violations and zero incomplete results. The tests check the URL and page readiness, save JSON under the ignored test-results directory and attach the reports to Playwright results.
+
+At both widths, Keep working had a solid blue background and Load anyway had a blue outline. After Load anyway, focus moved to the new summary heading for the demo, valid replacement files and a malformed website file.
 
 Automated keyboard checks covered Tab, Enter, Space, visible focus, disclosure state, warning focus and focus restoration. The tests checked labelled inputs, 44 px confirmation targets and live status and alert text. Axe included contrast checks.
 
