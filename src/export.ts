@@ -79,5 +79,6 @@ export function serialize(session: Session, output: Output): Result<string> {
   rows.forEach((row, index) => row.forEach((value, column) => check(value, lines[index], header[column])))
   const [first, ...rest] = issues
   if (first) return { ok: false, issues: [first, ...rest] }
-  return { ok: true, value: [header, ...rows].map(row => row.map(quote).join(",")).join("\r\n") + "\r\n" }
+  const csv = [header, ...rows].map(row => row.map(quote).join(",")).join("\r\n")
+  return { ok: true, value: "\uFEFF" + csv + "\r\n" }
 }

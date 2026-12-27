@@ -275,9 +275,9 @@
   "export": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "8fdba91adfafb368cac8043ca56acbcd054231b6f0cd6d0ef5b2e4e1700af2b8",
-    "completedAt": "2026-12-27T20:25:58.920Z",
-    "tokenHash": "1cebe54f392b392fc3519eac9cf2c709cf726b8a1477b52d0e104438a5bffc80",
+    "fingerprint": "dc6d8868ece0d45ef20aff12c6ec27f54c895fee2fc0df87b312f2cd3902421e",
+    "completedAt": "2026-12-27T20:34:24.194Z",
+    "tokenHash": "bc2f41aae888967032a13f4a6219c7be53aa7e1b1dc90dcfb91ce31fdca5c09e",
     "manualEvidence": null,
     "verify": [
       [

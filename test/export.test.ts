@@ -15,6 +15,26 @@ const key = initial.findings.find(f => f.dishId === "B07" && f.kind === "Change"
 const decision = { key, action: "approve" as const, alias: "DemoOwner", reason: 'Butter, "new"\nrecipe',
   at, supplierChecked: false, kitchenChecked: false }
 
+it.each(["website.csv", "delivery.csv", "history.csv"] as const)("writes exactly one UTF-8 BOM in %s", name => {
+  const result = serialize(initial, name)
+  if (!result.ok) throw Error("Export failed")
+  const bytes = new TextEncoder().encode(result.value)
+  expect([...bytes.slice(0, 4)]).toEqual([0xef, 0xbb, 0xbf, 34])
+  if (name === "history.csv") return
+  const slot = name === "website.csv" ? "website" : "delivery"
+  const imported = parse({ slot, file: name, bytes })
+  expect(imported).toEqual(initial.inputs[slot])
+})
+
+it("round-trips accented text and quoted cells through the importer", () => {
+  const source = { slot: "website" as const, file: "website.csv",
+    bytes: new TextEncoder().encode('dish_id,dish_name,contains,may_contain\nA,"Café, ""tea""",NONE,NONE') }
+  const original = parse(source)
+  const result = serialize({ ...initial, inputs: { ...initial.inputs, website: original } }, "website.csv")
+  if (!result.ok) throw Error("Export failed")
+  expect(parse({ ...source, bytes: new TextEncoder().encode(result.value) })).toEqual(original)
+})
+
 function csv(session: Session, name: Output) {
   const result = serialize(session, name)
   if (!result.ok) throw Error(result.issues[0].message)
