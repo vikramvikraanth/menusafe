@@ -100,10 +100,10 @@
   },
   "scaffold": {
     "status": "done",
-    "agent": "codex-build",
-    "fingerprint": "ed9073aa855ac8680e0bdd905cb5b2e98c06ae3e6f1e547345c8f84f94ee8efc",
-    "completedAt": "2026-12-27T19:23:33.108Z",
-    "tokenHash": "1243ccb1a05e0d685ddf5178c56100c966f1f989de76c8e6bf46a24f9f5f140a",
+    "agent": "codex",
+    "fingerprint": "6fec92986523288c77be5c3f124300ac7e68cdd53da8ba5e53d50cda1c08858a",
+    "completedAt": "2026-12-27T19:58:22.060Z",
+    "tokenHash": "395512ba10717a7d3dc862d6ae3bdf36c6e4b5eb962e492a2f76e72b6c212b55",
     "manualEvidence": null,
     "verify": [
       [
