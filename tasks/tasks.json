@@ -461,7 +461,7 @@
       "src/app.tsx",
       "src/style.css"
     ],
-    "acceptance": "Open the no-login site, load the fictional demo in one click or select three local CSVs. Show both channels, original rows, discrepancies, Needs review and actionable errors. Inspect network traffic to verify that menu data stays in the browser. Record the walkthrough reference. Integrate the optional India selector when available and keep the UK workflow usable if cut. Use React 19 and strict TypeScript. Record a manual walkthrough and network check. Offer three blank CSV templates with exact headers and one example row each. Group review items by cause and dish, hide matches behind a count and display import warnings.",
+    "acceptance": "Open the no-login site, load the fictional demo in one click or select three local CSVs. Show both channels, original rows, discrepancies, Needs review and actionable errors. Inspect network traffic to verify that menu data stays in the browser. Record the walkthrough reference. Integrate the optional India selector when available and keep the UK workflow usable if cut. Use React 19 and strict TypeScript. Record a manual walkthrough and network check. Offer three blank CSV templates with exact headers and one example row each. Group review items by cause and dish, hide matches behind a count and display import warnings. Before import, explain the comparison in one line and make Load demo primary. After import put a plain channel summary including outstanding reviews above counts and the table. Use the nine DESIGN.md messages with channel, allergen and appropriate next action. Keep technical labels in types and history only.",
     "verify": [
       [
         "node",
@@ -609,7 +609,7 @@
       "e2e/menu.spec.ts",
       "e2e/accessibility.spec.ts"
     ],
-    "acceptance": "Record browser and viewport results for demo, local input, malformed CSV, row proof, approve, revoke and all downloads. Check keyboard operation, visible focus, labels, contrast, announced errors and a 320 px layout. Inspect requests with fictional input and record defects and evidence. Use Playwright Chromium with role and label locators. Verify the URL and app readiness before axe WCAG 2.2 AA scans of key states. Attach results and fail on empty scans or violations. Record manual keyboard, screen reader and contrast checks in review/browser.md.",
+    "acceptance": "Record browser and viewport results for demo, local input, malformed CSV, row proof, approve, revoke and all downloads. Check keyboard operation, visible focus, labels, contrast, announced errors and a 320 px layout. Inspect requests with fictional input and record defects and evidence. Use Playwright Chromium with role and label locators. Verify the URL and app readiness before axe WCAG 2.2 AA scans of key states. Attach results and fail on empty scans or violations. Record manual keyboard, screen reader and contrast checks in review/browser.md. Check the opening line and primary Load demo, summary before counts including review cases, and all nine plain messages from DESIGN.md for both channels, allergen names, next actions and agreement-only matches.",
     "verify": [
       [
         "node",
