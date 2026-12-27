@@ -1,29 +1,38 @@
 # MenuSafe progress
 
-0 of 23 complete
+7 of 32 complete
 
 | Day | Stage | Task | Title | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Understand | deadline | Confirm the workshop date and submission deadline | pending |
-| 1 | Understand | owner | Ask a takeaway owner about menu checks | pending |
-| 1 | Understand | rules-source | Verify the two allergen lists | pending |
-| 2 | Plan | contract | Specify CSV and proof fields | pending |
-| 2 | Plan | schedule | Schedule a Codex progress check | pending |
-| 2 | Build | fixtures | Create fictional CSV fixtures | pending |
-| 3 | Build | csv | Parse CSV input | pending |
-| 3 | Build | uk | Derive UK allergens | pending |
-| 4 | Build | india | Add the optional FSSAI list | pending |
-| 4 | Build | compare | Compare both menu channels | pending |
-| 5 | Build | approval | Require explicit owner approval | pending |
-| 5 | Build | report | Render the discrepancy report | pending |
-| 6 | Build | entry | Connect the local CSV workflow | pending |
-| 6 | Test | missing | Test incomplete data end to end | pending |
-| 7 | Review | effort-low | Review missing-data handling at low effort | pending |
-| 7 | Review | effort-high | Repeat the same review at high effort | pending |
-| 7 | Review | compare-effort | Compare the two review runs | pending |
-| 8 | Review | owner-review | Walk through the report with an owner | pending |
-| 8 | Document | guide | Write the owner guide | pending |
-| 9 | Automate | run-check | Verify the scheduled Codex check ran | pending |
-| 9 | Document | demo | Record the demo video | pending |
-| 10 | Ship | pack | Assemble the contest evidence pack | pending |
-| 10 | Ship | submit | Check the final submission | pending |
+| 1 | Understand | deadline | Confirm contest dates with the owner | blocked |
+| 1 | Understand | setup | Verify the installed orchestration gate | done |
+| 1 | Understand | brain | Verify the installed Markdown vault | done |
+| 1 | Understand | rules-source | Check official allergen lists | done |
+| 1 | Plan | hld | Design the browser application | done |
+| 1 | Plan | hld-approval | Obtain explicit owner approval of the HLD | done |
+| 1 | Plan | contract | Define the low-level contract | done |
+| 1 | Build | scaffold | Set up the static React and TypeScript website | done |
+| 1 | Build | uk | Implement and test the UK 14 rules | pending |
+| 1 | Build | csv | Parse CSVs and prepare fictional demo inputs | pending |
+| 2 | Build | compare | Compare website and delivery claims | pending |
+| 2 | Build | session | Manage immutable session transitions | pending |
+| 2 | Build | india | Offer the FSSAI option | pending |
+| 2 | Build | browser | Build the static browser interface | pending |
+| 2 | Build | approval | Require individual owner approval | pending |
+| 2 | Build | export | Download corrected menus and history | pending |
+| 2 | Test | missing | Test incomplete data end to end | pending |
+| 3 | Test | browser-test | Verify browser flow, accessibility and mobile layout | pending |
+| 3 | Review | owner-review | Invite two or three takeaway owners to try the demo | pending |
+| 3 | Review | review | Run a Codex code review | pending |
+| 3 | Review | effort | Compare low and high effort on the same review | pending |
+| 3 | Review | fix | Resolve review and browser findings | pending |
+| 3 | Document | guide | Document setup and the owner workflow | pending |
+| 3 | Automate | ci | Configure Windows and Linux CI | pending |
+| 3 | Automate | schedule | Schedule and verify a Codex progress check | pending |
+| 4 | Ship | repository | Publish the public repository | pending |
+| 4 | Ship | deploy | Deploy the static site | pending |
+| 4 | Ship | smoke | Smoke-test the live URL | pending |
+| 4 | Ship | release | Publish and verify the runnable release | pending |
+| 4 | Document | demo | Record the demo video | pending |
+| 4 | Ship | pack | Assemble the contest evidence pack | pending |
+| 4 | Ship | submit | Submit the contest entry | pending |

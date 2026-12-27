@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { root, json, save, write, locked, identifier, required } from './storage.mjs';
-import { graph } from './memory.mjs';
+import { brain } from './brain.mjs';
 
 export const stages = ['Understand', 'Plan', 'Build', 'Test', 'Review', 'Document', 'Ship', 'Automate'];
 const stateFile = 'tasks/state.json';
@@ -32,7 +32,10 @@ function fingerprint(task, checkout) {
     digest.update(JSON.stringify([name, stat?.isDirectory() ?? null]));
     if (stat?.isSymbolicLink()) throw Error('Symlink in task paths ' + name);
     if (stat?.isDirectory()) {
-      for (const child of fs.readdirSync(file).sort()) visit(name + '/' + child);
+      for (const child of fs.readdirSync(file).sort()) {
+        if (name === 'brain' && ['private', '.obsidian'].includes(child)) continue;
+        visit(name + '/' + child);
+      }
     } else if (stat?.isFile()) {
       digest.update(hash(fs.readFileSync(file)));
     } else if (stat) throw Error('Unsupported file ' + name);
@@ -42,24 +45,36 @@ function fingerprint(task, checkout) {
   return digest.digest('hex');
 }
 
+function skillPaths(task) {
+  const names = new Set(['menusafe-task-loop', 'menusafe-evidence', ...task.skills]);
+  return Array.from(names, name => {
+    const file = `.agents/skills/${identifier(name)}/SKILL.md`;
+    if (!fs.statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile()) {
+      throw Error(`Unknown skill ${name} for ${task.id}`);
+    }
+    return file;
+  });
+}
+
 function load() {
   const tasks = json('tasks/tasks.json');
   const state = json(stateFile);
   const leases = json(leaseFile, '{}');
-  const ids = new Set();
+  const skills = new Map();
   for (const task of tasks) {
-    if (ids.has(identifier(task.id))) throw Error('Duplicate task ' + task.id);
-    ids.add(task.id);
+    if (skills.has(identifier(task.id))) throw Error('Duplicate task ' + task.id);
     if (!Array.isArray(task.paths) || !Array.isArray(task.dependsOn) || !Array.isArray(task.verify) ||
         task.verify.some(argv => !Array.isArray(argv) || !argv.length || argv.some(arg => typeof arg !== 'string'))) {
       throw Error('Invalid task ' + task.id);
     }
+    if (!Array.isArray(task.skills)) throw Error('Expected skills array for ' + task.id);
+    skills.set(task.id, skillPaths(task));
     task.paths.forEach(normalize);
   }
   for (const task of tasks) {
-    if (task.dependsOn.some(id => !ids.has(id))) throw Error('Unknown dependency for ' + task.id);
+    if (task.dependsOn.some(id => !skills.has(id))) throw Error('Unknown dependency for ' + task.id);
   }
-  return { tasks, state, leases };
+  return { tasks, state, leases, skills };
 }
 
 function progress(tasks, state) {
@@ -79,7 +94,7 @@ function expiry(options) {
 }
 
 function inspect(command, id, options, verified) {
-  const { tasks, state, leases } = load();
+  const { tasks, state, leases, skills } = load();
   // A linked worktree has a .git file. A standalone FLOW_ROOT fixture is its own checkout.
   const linked = fs.statSync('.git', { throwIfNoEntry: false })?.isFile();
   const checkout = linked && process.env.FLOW_ROOT ? path.resolve('.') : root;
@@ -97,16 +112,17 @@ function inspect(command, id, options, verified) {
       reason: record?.reason };
   };
   if (command === 'status' || command === 'check') {
-    if (command === 'check') graph();
+    const vault = command === 'check' ? { brain: brain('check') } : {};
     const rows = tasks.map(status);
-    return { tasks: rows, stale: rows.filter(row => row.status === 'stale').map(row => row.id) };
+    return { tasks: rows, stale: rows.filter(row => row.status === 'stale').map(row => row.id), ...vault };
   }
   if (command === 'progress') {
     progress(tasks, state);
     return { updated: 'PROGRESS.md' };
   }
   if (command === 'next') {
-    return { task: tasks.find(task => ['pending', 'expired'].includes(status(task).status) && ready(task) && !conflict(task)) ?? null };
+    const task = tasks.find(task => ['pending', 'expired'].includes(status(task).status) && ready(task) && !conflict(task));
+    return { task: task ? { ...task, skills: skills.get(task.id) } : null };
   }
 
   const task = tasks.find(item => item.id === id);
@@ -116,7 +132,6 @@ function inspect(command, id, options, verified) {
   const token = options.token;
   const completed = record?.status === 'done';
   if (command === 'done' && completed) {
-    if (record.tokenHash !== hash(required(token, '--token'))) throw Error('Invalid token');
     if (record.fingerprint !== fingerprint(task, checkout)) throw Error('Task is stale. Reopen it first');
     return { id, alreadyDone: true };
   }
@@ -164,7 +179,8 @@ function inspect(command, id, options, verified) {
   save(leaseFile, leases);
   save(stateFile, state);
   progress(tasks, state);
-  return command === 'claim' ? leases[id] : { id, status: state[id].status, alreadyDone: false };
+  if (command === 'claim') return { ...leases[id], skills: skills.get(id) };
+  return { id, status: state[id].status, alreadyDone: false };
 }
 
 export async function taskCommand(command, id, options) {

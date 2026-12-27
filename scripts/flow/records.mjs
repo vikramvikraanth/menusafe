@@ -40,10 +40,21 @@ export function decision(action, id, options) {
   return node;
 }
 
-export function evidence(action, options) {
+export function evidence(action, options, id) {
   const file = 'evidence/runs.jsonl';
   if (action === 'report') {
-    const runs = lines(file);
+    const runs = [];
+    const originals = new Map();
+    for (const entry of lines(file)) {
+      if (entry.corrects) {
+        const original = originals.get(entry.corrects);
+        if (!original) throw Error('Missing original evidence ' + entry.corrects);
+        Object.assign(original, entry.changes);
+      } else {
+        runs.push(entry);
+        originals.set(entry.id ?? entry.timestamp, entry);
+      }
+    }
     const rows = stages.map(stage => {
       const entries = runs.filter(run => run.stage === stage);
       const models = new Set(entries.map(run => [run.model, run.effort].filter(Boolean).join(' / ') || 'Unknown'));
@@ -51,14 +62,35 @@ export function evidence(action, options) {
     });
     return { rows, missing: rows.filter(row => !row.count).map(row => row.stage) };
   }
+  rejectSecrets(options);
+  const value = key => options[key] === 'null' ? null : options[key] ?? null;
+  const model = value('model')?.trim() ?? null;
+  if (model !== null && (!model || /^(?:gpt(?:[- ]?\d+(?:\.\d+)?[a-z]?)?|o\d+)$/i.test(model))) {
+    throw Error('Use an exact model ID, not a family name');
+  }
+  const tokens = value('tokens') === null ? null : Number(options.tokens);
+  if (tokens !== null && (!Number.isSafeInteger(tokens) || tokens < 0)) throw Error('Invalid token count');
+  const timestamp = new Date().toISOString();
+  if (action === 'correct') {
+    const target = required(id, 'original evidence ID or timestamp');
+    const matches = lines(file).filter(row => !row.corrects && (row.id ?? row.timestamp) === target);
+    if (matches.length !== 1) throw Error('Expected one original evidence entry');
+    const changes = {};
+    if (options.model !== undefined) changes.model = required(model, '--model');
+    if (options.effort !== undefined) changes.effort = required(value('effort'), '--effort');
+    if (options['session-id'] !== undefined) changes.sessionId = required(value('session-id'), '--session-id');
+    if (tokens !== null) changes.tokens = tokens;
+    if (options['run-reason'] !== undefined) changes.reason = required(value('run-reason'), '--run-reason');
+    if (!Object.keys(changes).length) throw Error('Missing correction fields');
+    const correction = { timestamp, corrects: target, reason: required(options.reason, '--reason'), changes };
+    append(file, correction);
+    return correction;
+  }
   const task = json('tasks/tasks.json').find(item => item.id === options.task);
   if (!task) throw Error('Unknown evidence task');
   if (options.stage && options.stage !== task.stage) throw Error('Stage does not match task');
-  const value = key => options[key] === 'null' ? null : options[key] ?? null;
-  const tokens = value('tokens') === null ? null : Number(options.tokens);
-  if (tokens !== null && (!Number.isSafeInteger(tokens) || tokens < 0)) throw Error('Invalid token count');
-  const run = { timestamp: new Date().toISOString(), stage: task.stage, task: task.id,
-    model: value('model'), effort: value('effort'), reason: value('reason'),
+  const run = { id: randomUUID(), timestamp, stage: task.stage, task: task.id,
+    model, effort: value('effort'), reason: required(value('reason'), '--reason'),
     capabilities: value('capabilities')?.split(',').map(item => item.trim()) ?? null,
     result: value('result'), sessionId: value('session-id') ?? value('session'), tokens };
   append(file, run);

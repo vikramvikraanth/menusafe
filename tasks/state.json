@@ -1,1 +1,132 @@
-{}
+{
+  "brain": {
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "55e64f21aa3b65bb2fcb27a32c892854e8c60f2afe0652187eea8df501218dd7",
+    "completedAt": "2026-12-27T18:50:01.920Z",
+    "tokenHash": "a54efe21e0b09304e3911434c67e6455614da5f7f9c9cf85925d55d344652e66",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/flow/flow.test.mjs"
+      ],
+      [
+        "node",
+        "scripts/flow.mjs",
+        "brain",
+        "check"
+      ]
+    ]
+  },
+  "setup": {
+    "status": "done",
+    "agent": "codex-review",
+    "fingerprint": "38cfcfaad650ec44afc2449c596f3777245cd4eb2cc274712f155256e6513b33",
+    "completedAt": "2026-12-27T19:17:47.626Z",
+    "tokenHash": "87cc0c6c198aa0b1503c9aec8d57aa35f093b4571f4806f9cad299a62755463a",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/flow/flow.test.mjs"
+      ],
+      [
+        "node",
+        "scripts/flow.mjs",
+        "check"
+      ]
+    ]
+  },
+  "deadline": {
+    "status": "blocked",
+    "reason": "decision-8606550e-a24c-4d94-b213-bca2c9ffd90a"
+  },
+  "rules-source": {
+    "status": "done",
+    "agent": "codex-review",
+    "fingerprint": "3d08fcad8835af30112e81ad002cefe8e7ee309e3088b6c7e6e02a289fae4f1d",
+    "completedAt": "2026-12-27T19:18:01.276Z",
+    "tokenHash": "a73cda8757e290dea689501f7475f698eb85b35cbed89bc925e749ef6ae0b10b",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "-e",
+        "if(!require(\"node:fs\").readFileSync(\"docs/allergen-sources.md\",\"utf8\").trim())process.exit(1)"
+      ]
+    ]
+  },
+  "hld": {
+    "status": "done",
+    "agent": "codex-review",
+    "fingerprint": "6ef40cb61438122131de734669cf2d24159bb4a34ae983762eecc54b79beea8d",
+    "completedAt": "2026-12-27T19:18:09.089Z",
+    "tokenHash": "0d173018e5bbedb8dbd8b5dd849d7d5ad5a9439ed040e9b8ae0ed0a418688b79",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "-e",
+        "if(!require(\"node:fs\").readFileSync(\"docs/HLD.md\",\"utf8\").trim())process.exit(1)"
+      ]
+    ]
+  },
+  "hld-approval": {
+    "status": "done",
+    "agent": "codex-review",
+    "fingerprint": "8c64823f36fb1d8bcde14e5a7870891e1ec004e998e20d3803fdd201d9fc46bf",
+    "completedAt": "2026-12-27T19:18:11.540Z",
+    "tokenHash": "f6affcddff0927414870fcb73beef20568176b29aa77c80caa2af21e1c47e9ae",
+    "manualEvidence": "Owner approval 2026-12-28 IST for HLD blob 2d75a458a59dfa4f306bd7757d47a02b79e68687 via approved amendments 1 and 2 only, import warnings and CSV templates, applied to 7c1b1877.",
+    "verify": []
+  },
+  "contract": {
+    "status": "done",
+    "agent": "codex-review",
+    "fingerprint": "8d0ef867df1e859604f90f5aa36be3b080de9a9553dd21b73ac0ccc9a3aae84a",
+    "completedAt": "2026-12-27T19:18:51.040Z",
+    "tokenHash": "d78e0aea97046f840f8d1c4d5e396c6f937ffa3e333e9f2402315d9f4d6511d3",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "-e",
+        "if(!require(\"node:fs\").readFileSync(\"docs/contract.md\",\"utf8\").trim())process.exit(1)"
+      ]
+    ]
+  },
+  "scaffold": {
+    "status": "done",
+    "agent": "codex-build",
+    "fingerprint": "ed9073aa855ac8680e0bdd905cb5b2e98c06ae3e6f1e547345c8f84f94ee8efc",
+    "completedAt": "2026-12-27T19:23:33.108Z",
+    "tokenHash": "1243ccb1a05e0d685ddf5178c56100c966f1f989de76c8e6bf46a24f9f5f140a",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "--version"
+      ],
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/formula.test.ts"
+      ]
+    ]
+  }
+}

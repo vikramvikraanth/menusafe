@@ -13,8 +13,8 @@
       "id": "deadline",
       "type": "risk",
       "title": "Workshop date and deadline",
-      "body": "The workshop date and submission deadline are unknown. Confirm both before assigning calendar dates.",
-      "source": "User-provided MenuSafe brief",
+      "body": "Workshop date and official deadline including timezone and organiser source remain unconfirmed. Confirm both with the owner. Build after HLD approval and require confirmation for submission. Internal target 31 December 2026 with 1–2 January 2027 for overruns.",
+      "source": "Owner schedule request, 28 December 2026",
       "status": "open",
       "supersededBy": null
     },
@@ -87,8 +87,8 @@
       "title": "Runtime",
       "body": "Node 22, ES modules, zero npm dependencies, Windows first and Linux CI. Keep the setup small and readable.",
       "source": "User-provided MenuSafe brief",
-      "status": "active",
-      "supersededBy": null
+      "status": "superseded",
+      "supersededBy": "decision-006d02df-efb9-4e41-bef2-97a78a1dca61"
     },
     {
       "id": "contest",
@@ -105,6 +105,33 @@
       "title": "Lifecycle",
       "body": "Understand, Plan, Build, Test, Review, Document, Ship, Automate. Record only observed evidence and leave unknown values null.",
       "source": "User-provided MenuSafe brief",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "memory-488b07e3-f6d8-4f75-bd01-792f81e18590",
+      "title": "Sulphite comparison differs at the boundary",
+      "body": "At exactly 10 mg/kg on the applicable measurement basis, UK excludes the boundary and FSSAI includes it. Retain the units and jurisdiction in test cases.",
+      "type": "fact",
+      "source": "docs/allergen-sources.md",
+      "status": "active",
+      "supersededBy": null
+    },
+    {
+      "id": "decision-006d02df-efb9-4e41-bef2-97a78a1dca61",
+      "type": "decision",
+      "title": "MenuSafe website stack",
+      "status": "active",
+      "supersededBy": null,
+      "body": "Which stack should the website use?\nReact and TypeScript with Vite or native browser modules\nOwner — React 19.3.1 and react-dom 19.3.1 with strict TypeScript 7.1.2, Vite 8.4.6 and @vitejs/plugin-react 6.4.0, Papa Parse 5.7.2, Vitest 5.1.2, @playwright/test 1.66.1 with Chromium and @axe-core/playwright 4.14.1. Pin exact versions at scaffold. Publish static output to GitHub Pages under /menusafe/. Pure TypeScript rules without React or AI. No backend, database, login, Next.js, state library or UI kit.\nOwner accepted the React website stack. Node 22 ES modules with zero npm dependencies for the flow scripts on Windows and Linux. Day 1 (28 December) covers design, approval, contract, scaffold, UK rules and CSV. Day 2 covers comparison, browser, approvals, exports and missing data tests. Day 3 covers Playwright, axe, manual accessibility checks, review, fixes, guide, CI and scheduled check. Day 4 covers publication, deployment, smoke test, release, demo, pack and submission. Reserve 1–2 January for overruns.",
+      "source": "Advice from Owner"
+    },
+    {
+      "id": "memory-4d7201a0-c691-46c3-817b-74746c2401d3",
+      "title": "LLD approval",
+      "body": "Owner approved docs/contract.md Git blob 1141164c927a14f09a063c3cbbe3918ce43cf673 on 28 December 2026 IST.",
+      "type": "fact",
+      "source": "Owner approval, 28 December 2026 IST, contract revision 1141164c",
       "status": "active",
       "supersededBy": null
     }
@@ -157,6 +184,16 @@
     },
     {
       "from": "platform",
+      "to": "csv",
+      "type": "constrains"
+    },
+    {
+      "from": "decision-006d02df-efb9-4e41-bef2-97a78a1dca61",
+      "to": "platform",
+      "type": "supersedes"
+    },
+    {
+      "from": "decision-006d02df-efb9-4e41-bef2-97a78a1dca61",
       "to": "csv",
       "type": "constrains"
     }

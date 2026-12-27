@@ -11,7 +11,7 @@ const cli = fileURLToPath(new URL('../../scripts/flow.mjs', import.meta.url));
 const guard = fileURLToPath(new URL('../../scripts/hooks/guard.mjs', import.meta.url));
 const execute = promisify(execFile);
 const task = (id, location = id, verify = []) => ({
-  id, title: id, day: 1, stage: 'Build', paths: [location], dependsOn: [], verify
+  id, title: id, day: 1, stage: 'Build', paths: [location], dependsOn: [], skills: [], verify
 });
 
 function fixture(t, tasks = [task('a')]) {
@@ -24,22 +24,107 @@ function fixture(t, tasks = [task('a')]) {
   }
   const read = name => fs.readFileSync(file(name), 'utf8');
   write('tasks/tasks.json', tasks);
+  for (const name of ['menusafe-task-loop', 'menusafe-evidence']) {
+    write(`.agents/skills/${name}/SKILL.md`, name);
+  }
   write('tasks/state.json', {});
   write('memory/graph.json', { nodes: [], edges: [] });
   const args = words => [cli, ...words, '--json'];
   const options = { cwd: root, env: { ...process.env, FLOW_ROOT: root }, encoding: 'utf8' };
+  const invoke = (...words) => spawnSync(process.execPath, args(words), options);
   function run(...words) {
-    const result = spawnSync(process.execPath, args(words), options);
+    const result = invoke(...words);
     if (result.status !== 0) throw Error(result.stderr || result.error);
     return JSON.parse(result.stdout);
   }
   const race = ids => Promise.allSettled(ids.map((id, i) =>
     execute(process.execPath, args(['claim', id, '--agent', 'worker' + i]), options)));
-  return { file, write, read, run, race };
+  const parallel = commands => Promise.allSettled(commands.map(words =>
+    execute(process.execPath, args(words), options)));
+  return { file, write, read, run, invoke, race, parallel };
 }
+
+const note = (id, title, body, ...flags) => ['brain', 'add', id, '--type', 'insight',
+  '--title', title, '--body', body, '--source', 'fixture', ...flags];
+
+test('vault ranks matches, limits recall and keeps private notes out of the index', t => {
+  const { run, read, write } = fixture(t);
+  write('memory/graph.json', { nodes: [{ id: 'rule', type: 'constraint', title: 'Rule',
+    status: 'active', source: 'fixture', body: 'test', supersededBy: null }], edges: [] });
+  const capture = run('brain', 'capture', 'recipe draft');
+  assert.match(capture.file, /^brain\/private\/inbox\//);
+  run(...note('body', 'Draft', 'recipe'));
+  run(...note('tag', 'Menu', 'draft', '--tags', 'recipe'));
+  run(...note('title', 'Recipe', '[[tag]] [[graph:rule]]'));
+  const hits = run('brain', 'search', 'recipe');
+  assert.deepEqual(hits.slice(0, 2).map(hit => hit.id), ['title', 'tag']);
+  assert.equal(hits.find(hit => hit.id === capture.id).private, true);
+  assert.deepEqual(run('recall', 'recipe').notes, hits.slice(0, 3));
+  assert.deepEqual(run('brain', 'links', 'tag').backlinks, ['title']);
+  assert.deepEqual(run('brain', 'links', 'title').outgoing, ['tag', 'graph:rule']);
+  assert.deepEqual(run('brain', 'links', 'graph:rule').backlinks, ['title']);
+  assert.throws(() => run(...note('leak', 'Draft', '[[' + capture.id + ']]')), /private/);
+  run('brain', 'index');
+  const index = read('brain/INDEX.md');
+  assert.doesNotMatch(index, /capture|Inbox/);
+  run('brain', 'index');
+  assert.equal(read('brain/INDEX.md'), index);
+});
+
+test('concurrent adds preserve distinct notes and repeat without rewriting', async t => {
+  const { parallel, run, read } = fixture(t);
+  const commands = ids.slice(0, 8).map(id => note(id, id, 'draft'));
+  for (const result of await parallel([...commands, commands[0]])) assert.ifError(result.reason);
+  assert.equal(run('brain', 'check').checked, 8);
+  const file = 'brain/insights/job0.md';
+  const original = read(file);
+  assert.equal(run(...commands[0]).added, false);
+  assert.equal(read(file), original);
+  assert.throws(() => run(...note('job0', 'Other', 'draft')), /Duplicate/);
+  assert.throws(() => run('brain', 'add', '--type', 'lesson', '--title', 'Draft', '--body', 'text'), /source/);
+});
+
+test('both checks inspect edited notes and graph references', t => {
+  const { run, write, read } = fixture(t);
+  const file = run(...note('draft', 'Draft', 'text')).file;
+  const original = read(file);
+  write('brain/private/draft.md', original);
+  write(file, original.replace('source: "fixture"', 'source: ""'));
+  assert.throws(() => run('brain', 'check'), /source/);
+  assert.throws(() => run(...note('draft', 'Draft', 'replacement')), /frontmatter/);
+  write(file, original + '[[missing]] [[graph:absent]] test@example.org +44 7700 900123 api_key=example123456');
+  for (const command of [['brain', 'check'], ['check']]) {
+    assert.throws(() => run(...command), error =>
+      ['Duplicate', 'broken link', 'email', 'phone', 'secret'].every(word => error.message.includes(word)));
+  }
+});
 
 const ids = Array.from({ length: 20 }, (_, i) => 'job' + i);
 const claim = (run, id = 'a') => run('claim', id, '--agent', 'worker');
+
+test('every project task names installed skills', () => {
+  const tasks = JSON.parse(fs.readFileSync(new URL('../../tasks/tasks.json', import.meta.url)));
+  for (const item of tasks) {
+    assert.ok(Array.isArray(item.skills), item.id);
+    for (const name of item.skills) {
+      const file = new URL(`../../.agents/skills/${name}/SKILL.md`, import.meta.url);
+      assert.ok(fs.statSync(file).isFile(), item.id);
+    }
+  }
+});
+
+test('next and claim resolve unique skill paths and check rejects unknown skills', t => {
+  const { run, write, invoke } = fixture(t, [{ ...task('a'), skills: ['custom', 'menusafe-evidence'] }]);
+  write('.agents/skills/custom/SKILL.md', 'custom');
+  const paths = ['menusafe-task-loop', 'menusafe-evidence', 'custom']
+    .map(name => `.agents/skills/${name}/SKILL.md`);
+  assert.deepEqual(run('next').task.skills, paths);
+  assert.deepEqual(claim(run).skills, paths);
+  write('tasks/tasks.json', [task('a'), { ...task('b'), skills: ['missing'] }]);
+  const result = invoke('check');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Unknown skill missing for b/);
+});
 const finish = (run, token) => run('done', 'a', '--token', token, '--manual-evidence', 'test fixture');
 
 test('20 processes race for one lease', async t => {
@@ -95,25 +180,32 @@ test('expired tokens fail on all lease operations and after reclaim', t => {
 });
 
 test('manual evidence, idempotence, deterministic progress and stale detection', t => {
-  const { run, read, write } = fixture(t, [task('a', 'folder')]);
+  const { run, read, write, invoke } = fixture(t, [task('a', 'folder')]);
   write('folder/item', 'first');
   const { token } = claim(run);
   assert.throws(() => run('done', 'a', '--token', token), /manual-evidence/);
   finish(run, token);
   const state = read('tasks/state.json');
   const progress = read('PROGRESS.md');
-  assert.equal(finish(run, token).alreadyDone, true);
+  const leases = read('.flow/leases.json');
+  assert.equal(run('done', 'a').alreadyDone, true);
+  assert.equal(read('tasks/state.json'), state);
+  assert.equal(read('PROGRESS.md'), progress);
+  assert.equal(read('.flow/leases.json'), leases);
+  assert.equal(invoke('check').status, 0);
   assert.equal(run('next').task, null);
   assert.throws(() => claim(run), /complete/);
   run('progress');
   assert.equal(read('tasks/state.json'), state);
   assert.equal(read('PROGRESS.md'), progress);
   write('folder/item', 'second');
-  assert.deepEqual(run('check').stale, ['a']);
-  assert.throws(() => finish(run, token), /stale/);
+  const stale = invoke('check');
+  assert.equal(stale.status, 1);
+  assert.deepEqual(JSON.parse(stale.stdout).stale, ['a']);
+  assert.throws(() => run('done', 'a'), /stale/);
   write('folder/item', 'first');
   write('tasks/tasks.json', [{ ...task('a', 'folder'), title: 'changed' }]);
-  assert.deepEqual(run('check').stale, ['a']);
+  assert.deepEqual(JSON.parse(invoke('check').stdout).stale, ['a']);
   assert.equal(read('tasks/state.json'), state);
 });
 
@@ -168,6 +260,19 @@ test('memory expiry, promotion, direct neighbours and supersession', t => {
   assert.throws(() => run('supersede', second.id, '--to', first.id), /cycle/);
 });
 
+test('risk updates preserve open status and reject unsafe or unrelated edits', t => {
+  const { run, write, read } = fixture(t);
+  const risk = { id: 'date', type: 'risk', title: 'Dates', status: 'open', body: 'Unknown',
+    source: 'brief', supersededBy: null };
+  write('memory/graph.json', { nodes: [risk], edges: [] });
+  const update = (id, body) => run('risk', id, '--body', body, '--source', 'plan');
+  assert.deepEqual(update('date', 'Check tomorrow'), { ...risk, body: 'Check tomorrow', source: 'plan' });
+  const saved = read('memory/graph.json');
+  assert.throws(() => update('unknown', 'Test'), /Unknown open risk/);
+  assert.throws(() => update('date', 'password=example123456'), /Possible secret/);
+  assert.equal(read('memory/graph.json'), saved);
+});
+
 test('graph validation rejects duplicates, unknown types and dangling references', t => {
   const { run, write } = fixture(t);
   const node = { id: 'a', title: 'A', type: 'fact', status: 'active', body: 'test', source: 'fixture', supersededBy: null };
@@ -201,11 +306,39 @@ test('accepted decisions retain advisers and evidence preserves unknowns', t => 
   run('decision', 'answer', id, '--by', 'Example', '--text', 'A');
   assert.match(run('decision', 'accept', id, '--reason', 'test').source, /Example/);
   assert.equal(run('decision', 'list')[0].accepted, true);
-  const record = run('evidence', 'add', '--task', 'a', '--result', 'fixture');
+  assert.throws(() => run('evidence', 'add', '--task', 'a'), /reason/);
+  const record = run('evidence', 'add', '--task', 'a', '--reason', 'fixture', '--result', 'fixture');
   assert.equal(record.tokens, null);
   assert.equal(record.model, null);
   assert.equal(record.sessionId, null);
   assert.equal(run('evidence', 'report').missing.includes('Build'), false);
+});
+
+test('evidence rejects families and secrets and applies append-only corrections once', t => {
+  const { run, read, write } = fixture(t);
+  const file = 'evidence/runs.jsonl';
+  const original = { timestamp: '2026-12-27T18:00:00.000Z', stage: 'Build', task: 'a', model: 'GPT-6' };
+  write(file, JSON.stringify(original) + '\n');
+  const before = read(file);
+  const add = (...args) => run('evidence', 'add', '--task', 'a', '--reason', 'fixture', ...args);
+  for (const model of ['GPT-6', 'gpt-6.2', ' GPT-6 ']) {
+    assert.throws(() => add('--model', model), /exact model/);
+  }
+  assert.throws(() => add('--result', 'password=example123456'), /secret/);
+  const correct = (id, ...args) => run('evidence', 'correct', id, '--reason', 'session log', ...args);
+  assert.throws(() => correct('unknown', '--effort', 'high'), /original/);
+  assert.throws(() => correct(original.timestamp, '--model', 'GPT-6'), /exact model/);
+  assert.throws(() => correct(original.timestamp, '--effort', 'Bearer example123456'), /secret/);
+  assert.equal(read(file), before);
+  const change = correct(original.timestamp, '--model', 'gpt-6.2-sol', '--effort', 'medium');
+  assert.equal(change.corrects, original.timestamp);
+  assert.ok(read(file).startsWith(before));
+  const added = add('--model', 'gpt-6.3-astra');
+  assert.equal(correct(added.id, '--run-reason', 'updated').changes.reason, 'updated');
+  correct(added.id, '--effort', 'high');
+  const row = run('evidence', 'report').rows.find(row => row.stage === 'Build');
+  assert.equal(row.count, 2);
+  assert.deepEqual(row.models, ['gpt-6.2-sol / medium', 'gpt-6.3-astra / high']);
 });
 
 test('hook blocks direct edits and force pushes, allows reads and handles malformed input', () => {
@@ -215,6 +348,13 @@ test('hook blocks direct edits and force pushes, allows reads and handles malfor
     const result = spawnSync(process.execPath, [guard], { input, encoding: 'utf8' });
     assert.equal(result.status, 0);
     return result.stdout ? JSON.parse(result.stdout).hookSpecificOutput.permissionDecision : 'allow';
+  }
+  const gate = 'node scripts/flow.mjs done setup --token x --manual-evidence memory/graph.json';
+  assert.equal(check(gate), 'allow');
+  assert.equal(check({ cmd: gate + ' --json' }, 'exec_command'), 'allow');
+  for (const suffix of ['; Set-Content tasks/state.json x', ' && echo x > memory/graph.json',
+    ' > evidence/runs.jsonl', ' | tee .flow/log', '\nrm tasks/state.json']) {
+    assert.equal(check(gate + suffix), 'deny');
   }
   for (const command of ['echo x > tasks/state.json', 'Set-Content MEMORY\\graph.json x',
     'rm .flow/lock', 'git push -f', 'git push --force-with-lease', 'git push origin +main']) {
@@ -227,4 +367,16 @@ test('hook blocks direct edits and force pushes, allows reads and handles malfor
   for (const command of ['cat tasks/state.json', 'Get-Content .flow/log', 'node scripts/flow.mjs status',
     'git push origin main', 'echo x > tasks/tasks.json']) assert.equal(check(command), 'allow', command);
   assert.equal(spawnSync(process.execPath, [guard], { input: '{' }).status, 0);
+});
+
+test('only fix can share another task file', () => {
+  const tasks = JSON.parse(fs.readFileSync(new URL('../../tasks/tasks.json', import.meta.url)));
+  const owners = new Map();
+  for (const item of tasks.filter(item => item.id !== 'fix')) {
+    for (const name of item.paths) {
+      const key = name.toLowerCase();
+      assert.ok(!owners.has(key), name + ' shared by ' + owners.get(key) + ' and ' + item.id);
+      owners.set(key, item.id);
+    }
+  }
 });

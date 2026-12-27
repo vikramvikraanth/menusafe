@@ -42,6 +42,14 @@ function shortTerm(task) {
 
 export function memory(command, id, options) {
   const data = graph();
+  if (command === 'risk') {
+    const risk = data.nodes.find(node => node.id === id && node.type === 'risk' && node.status === 'open');
+    if (!risk) throw Error('Unknown open risk ' + id);
+    risk.body = required(options.body, '--body');
+    risk.source = required(options.source, '--source');
+    saveGraph(data);
+    return risk;
+  }
   if (command === 'recall') {
     const query = required(id, 'query').toLowerCase();
     const matches = item => JSON.stringify(item).toLowerCase().includes(query);

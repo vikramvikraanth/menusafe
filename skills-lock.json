@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "accessibility-testing": {
+      "source": "petrkindlmann/qa-skills",
+      "sourceType": "github",
+      "skillPath": "skills/accessibility-testing/SKILL.md",
+      "computedHash": "348431327a2b0f4095c9d0f5610171cfbfd782005652f65422190789fb763e68"
+    },
+    "playwright-automation": {
+      "source": "petrkindlmann/qa-skills",
+      "sourceType": "github",
+      "skillPath": "skills/playwright-automation/SKILL.md",
+      "computedHash": "0e17aee27a44f3a91de808f352d44306ccb645e4ba503cc4ca07cb9a77e455fb"
+    }
+  }
+}
