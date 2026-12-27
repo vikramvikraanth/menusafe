@@ -317,5 +317,30 @@
         "build"
       ]
     ]
+  },
+  "browser-test": {
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "44300bb1b102e3a5667dd3e2f69299ad57e1911962cb65200359eaa416b286ac",
+    "completedAt": "2026-12-27T20:40:18.127Z",
+    "tokenHash": "dde6b4d17f4913957ffaa62b5a88c2da72323709d9f137dd83dfd9241336dc83",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test"
+      ]
+    ]
   }
 }
