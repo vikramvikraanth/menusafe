@@ -459,6 +459,8 @@
     ],
     "paths": [
       "src/app.tsx",
+      "src/files.tsx",
+      "src/review.tsx",
       "src/style.css"
     ],
     "acceptance": "Open the no-login site, load the fictional demo in one click or select three local CSVs. Show both channels, original rows, discrepancies, Needs review and actionable errors. Inspect network traffic to verify that menu data stays in the browser. Record the walkthrough reference. Integrate the optional India selector when available and keep the UK workflow usable if cut. Use React 19 and strict TypeScript. Record a manual walkthrough and network check. Offer three blank CSV templates with exact headers and one example row each. Group review items by cause and dish, hide matches behind a count and display import warnings. Before import, explain the comparison in one line and make Load demo primary. After import put a plain channel summary including outstanding reviews above counts and the table. Use the nine DESIGN.md messages with channel, allergen and appropriate next action. Keep technical labels in types and history only.",
@@ -794,11 +796,12 @@
     "day": 3,
     "priority": "must",
     "dependsOn": [
-      "fix"
+      "browser-test"
     ],
     "paths": [
       "README.md",
-      "docs/guide.md"
+      "docs/guide.md",
+      "docs/screenshot.png"
     ],
     "acceptance": "Verify a clean checkout on Node 22 using npm ci for the website and zero npm dependencies for flow. Document local static serving, fictional CSV examples, browser privacy, rule scope, row evidence, approval, history, exports and limitations. Give the relative site entry point and link to the deployment record.",
     "verify": [
@@ -908,6 +911,7 @@
     "priority": "must",
     "dependsOn": [
       "guide",
+      "fix",
       "ci"
     ],
     "paths": [

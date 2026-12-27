@@ -1,12 +1,16 @@
 # MenuSafe interface
 
-## Selected layout
+## Full-width comparison
 
-The owner chose the comparison table. A compact file strip sits above the summary, channel counts and a table of dish, channel, allergen, original claim, recipe evidence and status. Expand a row to align the original menu line and ingredient lines directly beneath the claims.
+Use Operate mode. A split view keeps a single decision in sight but squeezes the two claims. Use the approved full-width table so owners can scan both menus and expand the original lines directly below the decision.
 
-Before import, show “Compare your website and delivery menus with your recipe records.” Make **Load demo** the primary action.
+The slim white app bar carries MenuSafe, UK 14 allergens and a lock beside “Your files stay on this device”. Align the bar, workspace and downloads to a 1280px content width. Use system fonts, white surfaces, cool grey rules and #182532 text. Reserve #174C82 for primary actions, selection and focus. Use 14px table text, tabular counts, 16px body text and a 24px result heading.
 
-After import, lead with one sentence above the counts and table. For example, “Your delivery menu has one difference and your website matches the recipe records.” Include any outstanding reviews, as in “Your delivery menu has one difference and two website items need review.” Only report agreement for complete comparisons.
+Start with “Compare your website and delivery menus with your recipe records.” Make Load demo the only solid button. Align three labelled native file inputs with consistent browse controls, filenames and Download template links. Explain how to replace the fictional example. Compare files becomes available after selection.
+
+After loading, collapse the inputs into one strip with filenames, problems beside each file, Load demo and Replace files. Reopen the pickers with the selections intact. Before either load clears approvals, focus the warning. Keep working is solid and returns focus to the trigger. Load anyway focuses the result. Announce reads and changes and lock decisions and downloads during reads.
+
+Lead with one sentence covering both channels and outstanding reviews. Give each channel a compact panel with differences, dishes to review, approved changes and matching claims. When a file fails, say the channel could not be compared. Keep totals visible during filtering. Show counts for menu and status filters, hide matches until selected and explain empty results.
 
 ## Words on screen
 
@@ -24,23 +28,12 @@ Keep the left column in code and history. Use the right column on screen, substi
 | Needs review | To check milk on your website, complete the missing recipe assessment and load the corrected file again. |
 | Match | Your website and recipe records agree about milk. |
 
-## Review flow
+## Review and decisions
 
-Start with Load demo and three labelled file inputs with template links. Once loaded, keep filenames and Replace available. Show outstanding items first, grouped by dish and cause, with matches collapsed. Keep line numbers, filenames, raw values and references visible in expanded evidence. Pair each outcome with a labelled icon, hidden from assistive technology when redundant.
+Show dish name above its ID, capitalised menu, allergen in words, Menu says, Recipe says and Status. Group review items by dish and cause. Use inline SVG icons with text and tint. Change uses a blue pencil, Needs review an amber triangle, Checks needed an amber outlined clipboard and Match a neutral equals sign. Approved uses a blue tick. Agreement covers records only.
 
-| State | Icon | Next action |
-| --- | --- | --- |
-| Change | Pencil | Compare before and after, enter alias and reason, approve one edit |
-| Checks needed | Clipboard | Confirm supplier and kitchen separately before weakening a warning |
-| Needs review | Warning triangle | Show missing field, source line and known presence. Correct the file and reimport. Disable approval |
-| Match | Equals sign | Show agreement in neutral ink with no edit |
+Open or close one row at a time. Keep the disclosure focused and expose its expanded state. Place menu and recipe rows side by side with filenames, physical lines, highlighted cells and Show full row. Show the precise before and after and the affected fields. Require a fictional name and reason and both checks before weakening a warning. Show the approver and reason first after approval. A quiet control reveals the revocation form with the same identity and reason requirements.
 
-Place Revoke beside each approved edit. End with per-channel counts and three named download buttons. Explain blocked downloads at the control and link to the offending cell.
+Keep the three named downloads and per-menu unapplied and review counts reachable at the bottom. Explain blocked files with their offending cells. Reserve space for focus and content. On narrow screens let the bar follow the table in normal flow.
 
-## Presentation and interaction
-
-Use system-ui, 16px body, 14px table text with tabular numbers, 20px section headings and 1.5 line height. Use white rows, #F1F4F7 headers, #182532 ink, #465667 secondary text and one #174C82 blue accent for selected rows, focus and primary actions with white text. Mark selection with an inset line. Use 8px cell padding, 24px section gaps and 44px control targets.
-
-Use native buttons, labelled inputs, table captions and scoped headers. Hover underlines links or outlines controls. Focus uses a 3px blue outline with 3px white separation. Pressed controls use an inset border. Disabled controls retain legible text and a nearby explanation. During reads announce progress politely, mark the region busy and lock decisions and downloads. Show inline errors linked to fields and focus the error summary after failed submission. Preserve valid files. Announce changed counts without moving focus.
-
-Tab follows the workflow. Enter or Space activates buttons. Disclosure buttons expose expanded state and keep focus on collapse. At 320px stack claims and evidence in labelled pairs within each dish, wrap filenames and action labels, and keep decisions after their evidence. Avoid viewport scrolling sideways. Verify with keyboard, a screen reader and axe on the implemented interface.
+Use scoped headers, native controls, visible 3px focus outlines, clear hover and disabled states, live announcements and reduced motion. At 320px stack labelled cells, evidence and forms, wrap long values and provide 44px targets with no horizontal scrolling. Check WCAG 2.2 AA with axe, keyboard and screen reader review.
