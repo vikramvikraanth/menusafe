@@ -1,4 +1,4 @@
-name: Flow tests
+name: MenuSafe checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -15,4 +15,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test
+      # The setup checkout has no product dependencies until scaffold.
+      - if: hashFiles('package-lock.json') != '' || hashFiles('vite.config.ts') != ''
+        run: npm ci
+      - run: node --test test/flow/flow.test.mjs
+      - run: node scripts/flow.mjs check
+      - if: hashFiles('package-lock.json') != ''
+        run: node node_modules/vitest/vitest.mjs run
+      - if: hashFiles('package-lock.json') != ''
+        run: node node_modules/typescript/bin/tsc --noEmit
+      - if: hashFiles('package-lock.json') != ''
+        run: node node_modules/vite/bin/vite.js build
+      - if: hashFiles('package-lock.json') != '' && runner.os == 'Linux'
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+      - if: hashFiles('package-lock.json') != '' && runner.os == 'Windows'
+        run: node node_modules/@playwright/test/cli.js install chromium
+      - if: hashFiles('package-lock.json') != ''
+        run: node node_modules/@playwright/test/cli.js test
