@@ -185,5 +185,26 @@
         "--noEmit"
       ]
     ]
+  },
+  "compare": {
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "6dc11aee0bf8c794d8b0f76edc1f36a7564a6f4e6fffd0f6324b68b3a51f4922",
+    "completedAt": "2026-12-27T19:48:52.175Z",
+    "tokenHash": "b8d66ac8f2591752aed90ecd568583824f52b9c03a5196e23337989fc703781b",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/compare.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ]
+    ]
   }
 }
