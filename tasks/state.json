@@ -1,7 +1,24 @@
 {
   "brain": {
-    "status": "pending",
-    "reason": "Reverify normalized LF fingerprints"
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "b5dd37203cb70cb647f4e13ad19666f0a4a68492796f12b6cd0dbd58543e8c65",
+    "completedAt": "2026-12-27T19:54:34.537Z",
+    "tokenHash": "657d936f0be616f5719dcb291972235ade639fb45bed047c7d278791aa9cd154",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/flow/flow.test.mjs"
+      ],
+      [
+        "node",
+        "scripts/flow.mjs",
+        "brain",
+        "check"
+      ]
+    ]
   },
   "setup": {
     "status": "done",

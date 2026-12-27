@@ -1,12 +1,12 @@
 # MenuSafe progress
 
-9 of 33 complete
+10 of 33 complete
 
 | Day | Stage | Task | Title | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Understand | deadline | Confirm contest dates with the owner | blocked |
 | 1 | Understand | setup | Verify the installed orchestration gate | done |
-| 1 | Understand | brain | Verify the installed Markdown vault | pending |
+| 1 | Understand | brain | Verify the installed Markdown vault | done |
 | 1 | Understand | rules-source | Check official allergen lists | done |
 | 1 | Plan | hld | Design the browser application | done |
 | 1 | Plan | hld-approval | Obtain explicit owner approval of the HLD | done |
