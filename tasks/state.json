@@ -164,5 +164,26 @@
         "--noEmit"
       ]
     ]
+  },
+  "csv": {
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "a05c9ffedae0ba7ce22670844d896e6dda9b1473d08957f47eee47deb2259379",
+    "completedAt": "2026-12-27T19:45:15.580Z",
+    "tokenHash": "eeafe00bbe4bb506536c636cc2fee4a3a73380dd84c6bbf6604c702a16258360",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/csv.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ]
+    ]
   }
 }

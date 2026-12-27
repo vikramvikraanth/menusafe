@@ -1,6 +1,6 @@
 # MenuSafe progress
 
-9 of 33 complete
+10 of 33 complete
 
 | Day | Stage | Task | Title | Status |
 | --- | --- | --- | --- | --- |
@@ -14,7 +14,7 @@
 | 1 | Plan | design | Document the product and interface design | done |
 | 1 | Build | scaffold | Set up the static React and TypeScript website | done |
 | 1 | Build | uk | Implement and test the UK 14 rules | done |
-| 1 | Build | csv | Parse CSVs and prepare fictional demo inputs | pending |
+| 1 | Build | csv | Parse CSVs and prepare fictional demo inputs | done |
 | 2 | Build | compare | Compare website and delivery claims | pending |
 | 2 | Build | session | Manage immutable session transitions | pending |
 | 2 | Build | india | Offer the FSSAI option | pending |
