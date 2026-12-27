@@ -74,7 +74,7 @@ export function parse(source: Source): Result<Table> {
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(bytes)
   } catch {
-    return failure(source, "encoding", "Expected UTF-8")
+    return failure(source, "encoding", "Save the file as CSV UTF-8")
   }
   if (!text) return failure(source, "missing", "Empty file")
   // TextDecoder consumed the first BOM. Papa would silently strip a second one.
@@ -95,12 +95,12 @@ export function parse(source: Source): Result<Table> {
   warn(file)
   header.cells.forEach(name => warn(name, 1, name))
   if (header.cells.length !== expected.length || !expected.every(name => header.cells.includes(name))) {
-    return { ok: false, issues: [{ file, code: "header", line: 1, message: "Expected each column once",
+    return { ok: false, issues: [{ file, code: "header", line: 1, message: header.cells.length === 1 && header.cells[0].includes(";") ? "Use commas to separate columns" : "Expected each column once",
       recovery: "Use the template columns and reimport." }, ...warnings] }
   }
   if (!rows.length) return failure(source, "missing", "No data rows")
   for (const row of rows) {
-    if (row.cells.length !== header.cells.length) return failure(source, "width", "Wrong column count", row.line)
+    if (row.cells.length !== header.cells.length) return failure(source, "width", row.cells.length === 1 && !row.cells[0].trim() ? "Delete the blank row" : "Wrong column count", row.line)
     row.cells.forEach((raw, index) => {
       const field = header.cells[index]
       warn(raw, row.line, field)

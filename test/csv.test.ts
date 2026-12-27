@@ -57,3 +57,9 @@ it("retains the demo evidence lines for B07 across the three slots", () => {
   expect(demo().map(s => read(s).rows.filter(r => r.cells[0] === "B07").map(r => r.line)))
     .toEqual([[8, 9], [3], [5]])
 })
+
+it("explains how to correct encoding, separators and blank rows", () => {
+  expect(parse(source(new Uint8Array([255])))).toMatchObject({ issues: [{ code: "encoding", message: "Save the file as CSV UTF-8" }] })
+  expect(parse(source(header.replaceAll(",", ";")))).toMatchObject({ issues: [{ code: "header", message: "Use commas to separate columns" }] })
+  expect(parse(source(header + "\n\n" + row))).toMatchObject({ issues: [{ code: "width", message: "Delete the blank row" }] })
+})

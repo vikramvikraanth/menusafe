@@ -168,9 +168,9 @@
   "csv": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "a05c9ffedae0ba7ce22670844d896e6dda9b1473d08957f47eee47deb2259379",
-    "completedAt": "2026-12-27T19:45:15.580Z",
-    "tokenHash": "eeafe00bbe4bb506536c636cc2fee4a3a73380dd84c6bbf6604c702a16258360",
+    "fingerprint": "f650ca60bed8b694802f83ff8871c7e9ce5a27b205e111c9f8780dd358ae0711",
+    "completedAt": "2026-12-27T19:55:30.813Z",
+    "tokenHash": "183ccc8fa695a9f16e05bf470641535151ac9b82ecaddfbdc040274187330b05",
     "manualEvidence": null,
     "verify": [
       [
