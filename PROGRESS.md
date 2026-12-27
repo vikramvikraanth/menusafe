@@ -1,6 +1,6 @@
 # MenuSafe progress
 
-17 of 33 complete
+18 of 33 complete
 
 | Day | Stage | Task | Title | Status |
 | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@
 | 3 | Review | review | Run a Codex code review | pending |
 | 3 | Review | effort | Compare low and high effort on the same review | pending |
 | 3 | Review | fix | Resolve review and browser findings | pending |
-| 3 | Document | guide | Document setup and the owner workflow | pending |
+| 3 | Document | guide | Document setup and the owner workflow | done |
 | 3 | Automate | ci | Configure Windows and Linux CI | pending |
 | 3 | Automate | schedule | Schedule and verify a Codex progress check | pending |
 | 4 | Ship | repository | Publish the public repository | pending |

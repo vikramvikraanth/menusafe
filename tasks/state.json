@@ -132,9 +132,9 @@
   "design": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "4ae88b0fcf7c050c0aa81293e7a93ee675eb33728a59a090a0dbb57973e4cf2e",
-    "completedAt": "2026-12-27T19:54:45.634Z",
-    "tokenHash": "8851e04ec40191974a5d88c115d6bd020899329451e2790244784f6c25565fb8",
+    "fingerprint": "44f439ba8b3e225278b1eac89bedaef5411371d64e58d7ea59294691de629d4b",
+    "completedAt": "2026-12-27T20:50:30.634Z",
+    "tokenHash": "1907efe1b3ab46a09c55e0a127e3cf7a287ed927c0001b0b0e8e0e6cb8ec38b1",
     "manualEvidence": null,
     "verify": [
       [
@@ -234,9 +234,9 @@
   "browser": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "2672580b73d845582f46c21f0325e61e4bb97e12fece6646e0fa617a442d9890",
-    "completedAt": "2026-12-27T20:43:02.873Z",
-    "tokenHash": "498158714a4bb613e24b4317ba4574a1a78671d4444ef99665bdbfb040c04fa7",
+    "fingerprint": "2bfa01e652d7e5596964f8746c7c4e90d22a7161f858fef88cf8f52eafc16e3c",
+    "completedAt": "2026-12-27T21:08:30.782Z",
+    "tokenHash": "e6004487726a65764afa4348b3eed2615daba361e31a095c4d76115e4c312363",
     "manualEvidence": null,
     "verify": [
       [
@@ -254,9 +254,9 @@
   "approval": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "329b28d557151b4b40c55fef168353feb842cc265436d380795e31032a1a5747",
-    "completedAt": "2026-12-27T20:35:26.141Z",
-    "tokenHash": "3dd73f8f639a802db955a4f910e1e362bbb646c872c6f41cf258c83f25513978",
+    "fingerprint": "82378666a1ea766db00456885a36b10cae6c1f45f3d4dbbaa6ba602593dc3a5e",
+    "completedAt": "2026-12-27T21:09:11.038Z",
+    "tokenHash": "0a5fdd3ddfdfc9ce8744fba24cece537fc448789aaca85807bf0db111f81f89b",
     "manualEvidence": null,
     "verify": [
       [
@@ -275,9 +275,9 @@
   "export": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "dc6d8868ece0d45ef20aff12c6ec27f54c895fee2fc0df87b312f2cd3902421e",
-    "completedAt": "2026-12-27T20:34:24.194Z",
-    "tokenHash": "bc2f41aae888967032a13f4a6219c7be53aa7e1b1dc90dcfb91ce31fdca5c09e",
+    "fingerprint": "c507c3d3f744fe3e593f601b08457014e1c5845b68ae1bd3bbedee84d656e1a1",
+    "completedAt": "2026-12-27T21:05:02.561Z",
+    "tokenHash": "9269173b37b5e76784313e513e8e4fff788b5fc76878160f65346cb07956d94c",
     "manualEvidence": null,
     "verify": [
       [
@@ -321,9 +321,9 @@
   "browser-test": {
     "status": "done",
     "agent": "codex",
-    "fingerprint": "92498bbdfb2145f802b16177585b0302dfcd2039cfde1c448eec5c027f25e3c2",
-    "completedAt": "2026-12-27T20:45:09.325Z",
-    "tokenHash": "f0e2b9f3ae828bfbc75d4fb71a593aad10cd8ff8deccc17406fa07cfe3e6b0b6",
+    "fingerprint": "b88f2aeed1fab4bd6e6e72f59668265c651be378b489598db5c16b0ec1adc27f",
+    "completedAt": "2026-12-27T21:10:47.737Z",
+    "tokenHash": "ade83588094a2d97f403d44703907d1c244a1e6949b93b016860abaa4f93e8b9",
     "manualEvidence": null,
     "verify": [
       [
@@ -340,6 +340,36 @@
         "node",
         "node_modules/@playwright/test/cli.js",
         "test"
+      ]
+    ]
+  },
+  "guide": {
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "0906f241bbd209c2b62fd686cfdc9867d14a85d30761cc65c3dd2e00def6ca1d",
+    "completedAt": "2026-12-27T21:14:29.660Z",
+    "tokenHash": "71af8904699fa1b0c6f30aac80f038fa365dbf676814092a126c91c72ee6cc76",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/flow/flow.test.mjs"
+      ],
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
       ]
     ]
   }
