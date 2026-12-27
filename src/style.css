@@ -1,0 +1,28 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #182532; font: 16px/1.5 system-ui; background: #f1f4f7 }
+main { max-width: 1140px; margin: auto; padding: clamp(16px,4vw,48px); background: white; min-height: 100vh; overflow-wrap: anywhere }
+header, .files { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px }
+header { border-bottom: 2px solid #174c82 }
+h1 { font-size: 26px; margin: 0 0 12px }
+h2, caption { font-size: 20px; font-weight: 650; text-align: left; margin: 24px 0 12px }
+.files section { flex: 1 1 240px; min-width: 0; padding: 16px; background: #f1f4f7 }
+input { display: block; width: 100%; padding: 10px 0 }
+button, summary, a { cursor: pointer; min-height: 44px; padding: 10px 0; color: #174c82; font: inherit; font-weight: 600 }
+button { padding: 10px 18px; border-radius: 5px; border: 1px solid #174c82; background: white; margin: 0 8px 8px 0 }
+button:first-of-type { background: #174c82; color: white }
+button:disabled { background: #f1f4f7; color: #465667; cursor: default }
+button:hover:enabled, summary:hover { text-decoration: underline }
+button:active { box-shadow: inset 0 0 0 2px #182532 }
+:focus-visible { outline: 3px solid #174c82; outline-offset: 3px }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums }
+td, th { padding: 8px; text-align: left; border-bottom: 1px solid #ccd6df; vertical-align: top }
+th, tr:has(details[open]) { background: #f1f4f7 }
+td:last-child { width: 32% }
+code { white-space: pre-wrap }
+@media (max-width: 720px) {
+  table, tbody, tr, td { display: block }
+  thead { position: absolute; clip-path: inset(100%) }
+  tr { border-top: 2px solid #174c82; padding: 8px 0 }
+  td, td:last-child { width: 100%; border: 0; padding: 4px }
+  td::before { content: attr(data-label) " · "; color: #465667; font-weight: 600 }
+}

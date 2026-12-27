@@ -230,5 +230,25 @@
         "--noEmit"
       ]
     ]
+  },
+  "browser": {
+    "status": "done",
+    "agent": "codex",
+    "fingerprint": "6703033f9329faef42d6f5e7c5d9fbff4c862cdcab6880a56faaf5722cefcd4c",
+    "completedAt": "2026-12-27T19:58:08.613Z",
+    "tokenHash": "2fab4f441b68bf4f3862ae4a524b0c025c36d0eed3e5832ad92d44dce727e7b0",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ]
+    ]
   }
 }

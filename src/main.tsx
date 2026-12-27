@@ -1,3 +1,4 @@
+import { App } from './app'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
@@ -6,6 +7,6 @@ if (!root) throw new Error('Missing application root')
 
 createRoot(root).render(
   <StrictMode>
-    <main><h1>MenuSafe</h1></main>
+    <App />
   </StrictMode>,
 )
