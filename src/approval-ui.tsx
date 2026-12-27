@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { FormEvent } from "react"
 import { active, decide, describeEdit } from "./approval"
 import type { Finding, Session } from "./types"
@@ -13,7 +13,15 @@ export function Approval({ finding, session, onChange }: {
   const [draftName, setDraftName] = useState<string>()
   const name = draftName ?? (lastApproval?.action === "approve" ? lastApproval.alias : "")
   const [error, setError] = useState("")
+  const [revoked, setRevoked] = useState(false)
+  const [revoking, setRevoking] = useState(false)
+  const decision = useRef<HTMLParagraphElement>(null)
+  const alias = useRef<HTMLInputElement>(null)
   const alert = useRef<HTMLParagraphElement>(null)
+
+  useEffect(() => {
+    if (revoking) alias.current?.focus()
+  }, [revoking])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -32,26 +40,39 @@ export function Approval({ finding, session, onChange }: {
     form.reset()
     setDraftName(undefined)
     setError("")
+    setRevoked(!!approved)
+    setRevoking(false)
     onChange(result.value)
+    decision.current?.focus()
   }
 
   return <form onSubmit={submit} aria-label={finding.dishId + " " + finding.channel + " " + finding.token}>
-    <p><strong>{approved ? "Approved" : "Proposed correction"}</strong> · {finding.token.replaceAll("_", " ")}
-      {" — "}{finding.observed} → {finding.expected}</p>
+    <p ref={decision} tabIndex={-1} role="status">
+      {approved ? <strong>Approved by {approved.alias}: {approved.reason}</strong> : revoked && "Approval revoked."}
+    </p>
+    <p><strong>{finding.token.replaceAll("_", " ")}</strong> · Before {finding.observed} → After {finding.expected}</p>
     <p>{describeEdit(finding)}</p>
-    {approved && <p role="status">Approved by {approved.alias}: {approved.reason}</p>}
+    {approved && <button type="button" aria-expanded={revoking}
+      style={{ borderColor: "transparent", background: "transparent", paddingInline: 0 }}
+      onClick={() => {
+        setRevoking(!revoking)
+        setError("")
+      }}>{revoking ? "Cancel revocation" : "Revoke this correction"}</button>}
     {!approved && finding.requiresChecks && <fieldset>
       <legend>Confirm both checks before weakening this warning</legend>
       <label className="confirmation"><input type="checkbox" name="supplier"/> Supplier checked</label>
       <label className="confirmation"><input type="checkbox" name="kitchen"/> Kitchen checked</label>
     </fieldset>}
-    <label>Name (made up for the demo)<input name="alias" required autoComplete="off"
+    {(!approved || revoking) && <>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 20rem), 1fr))", gap: "0 16px" }}>
+    <label>Name (made up for the demo)<input ref={alias} name="alias" required autoComplete="off"
       value={name} onChange={event => setDraftName(event.target.value)}/></label>
     <label>Reason for {approved ? "revoking" : "approving"} this correction<input name="reason" required/></label>
+    </div>
     <p role="alert" ref={alert} tabIndex={-1}>{error}</p>
-    <button type="submit" className={approved ? "revoke" : "approve"}
-      style={{ background: approved ? "white" : "#174c82", color: approved ? "#174c82" : "white" }}>
+    <button type="submit" className={approved ? "revoke" : "approve"}>
       {approved ? "Revoke approval" : "Approve correction"}
     </button>
+    </>}
   </form>
 }
