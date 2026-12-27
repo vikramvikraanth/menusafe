@@ -15,16 +15,19 @@ function save(name: Output, text: string) {
 
 export function Downloads({ session }: { session: Session }) {
   const approved = active(session)
-  return <section aria-label="Downloads">
-    <h2>Download copies</h2>
+  const copies = outputs.map(name => ({ name, result: serialize(session, name) }))
+  return <section aria-label="Downloads" className="downloads">
     {(["website", "delivery"] as const).map(channel => {
       const findings = session.findings.filter(f => f.channel === channel)
       const reviews = new Set(findings.filter(f => f.kind === "Needs review").map(f => f.dishId))
       const pending = findings.filter(f => f.kind === "Change" && !approved.has(f.key)).length
-      return <p key={channel}>{channel === "website" ? "Website" : "Delivery"} menu · {reviews.size} to review · {pending} unapplied changes</p>
+      const comparable = session.inputs.recipes.ok && session.inputs[channel].ok
+      return <div key={channel}>
+        <b>{channel === "website" ? "Website" : "Delivery"}</b>
+        <small>{comparable ? reviews.size + " to review · " + pending + " unapplied" : "Could not be compared"}</small>
+      </div>
     })}
-    {outputs.map(name => {
-      const result = serialize(session, name)
+    {copies.map(({ name, result }) => {
       return <div key={name}>
         <button disabled={!result.ok} onClick={() => { if (result.ok) save(name, result.value) }}>Download {name}</button>
         {!result.ok && result.issues.map((issue, index) => <p key={index}>
