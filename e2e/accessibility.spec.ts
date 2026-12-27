@@ -30,6 +30,9 @@ for (const width of [1280, 320]) {
       await expect(load).toHaveCSS("outline-width", "3px")
       await page.keyboard.press("Enter")
       await expect(page.getByRole("table").first()).toBeVisible()
+      if (width === 1280) {
+        await expect(page.getByRole("region", { name: "Downloads" })).toBeInViewport({ ratio: 1 })
+      }
       await scan(page, info, "demo")
       const disclosure = page.getByRole("row").filter({ hasText: "B07" }).filter({ hasText: "delivery" })
         .first().getByRole("button")
@@ -41,8 +44,16 @@ for (const width of [1280, 320]) {
       const form = page.getByRole("form", { name: "B07 delivery milk" })
       await form.getByLabel("Name (made up for the demo)").fill("Sam")
       await form.getByLabel(/Reason for/).fill("Butter added")
+      await page.keyboard.press("Tab")
+      const submit = form.getByRole("button", { name: "Approve correction" })
+      await expect(submit).toBeFocused()
+      const bar = page.getByRole("region", { name: "Downloads" })
+      const focused = (await submit.boundingBox())!
+      expect(focused.y).toBeGreaterThanOrEqual(0)
+      expect(focused.y + focused.height).toBeLessThanOrEqual(Math.min(800, (await bar.boundingBox())!.y))
       await form.getByRole("button", { name: "Approve correction" }).press("Enter")
       await expect(form.getByRole("status")).toHaveText("Approved by Sam: Butter added")
+      await scan(page, info, "approved")
       await load.press("Enter")
       await expect(page.getByRole("alert").filter({ hasText: "Loading new files" })).toBeFocused()
       await scan(page, info, "warning")
@@ -61,6 +72,9 @@ for (const width of [1280, 320]) {
       await expect(weakening.getByRole("alert")).toContainText("Confirm both supplier and kitchen checks")
       await expect(weakening.getByRole("alert")).toBeFocused()
       await scan(page, info, "checks-error")
+      await checks.getByRole("checkbox", { name: "Supplier checked" }).check()
+      await checks.getByRole("checkbox", { name: "Kitchen checked" }).check()
+      await scan(page, info, "both-checks")
     })
 
     test("announces a rejected file and keeps the recovery instructions visible", async ({ page }, info) => {
@@ -75,3 +89,19 @@ for (const width of [1280, 320]) {
     })
   })
 }
+
+test("keeps the desktop download bar clear of evidence and keyboard focus", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("./")
+  await page.getByRole("button", { name: "Load demo" }).click()
+  const bar = page.getByRole("region", { name: "Downloads" })
+  await expect(bar).toBeInViewport({ ratio: 1 })
+  const row = page.getByRole("row", { name: /Peas.*Delivery/ })
+  const open = row.getByRole("button")
+  await open.press("Enter")
+  await expect(open).toBeFocused()
+  await expect(row).toBeInViewport({ ratio: 1 })
+  await expect(bar).toBeInViewport({ ratio: 1 })
+  const focused = (await open.boundingBox())!
+  expect(focused.y + focused.height).toBeLessThan((await bar.boundingBox())!.y)
+})

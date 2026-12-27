@@ -1,22 +1,24 @@
 # Browser review
 
-28 December 2026, Windows, Node 22.17.0, Chromium 161.0.8219.4. Playwright ran against the production build at http://127.0.0.1:4173/menusafe/. The separate browser review used port 4174. Both used fictional data.
+Windows, Node 22.17.0, Playwright 1.66.1 and Chromium 161.0.8219.4. The tests used fictional data on the production preview at http://127.0.0.1:4173/menusafe/.
 
 ## Results
 
-All nine Playwright tests passed. The demo and local import workflows ran at 1280 × 800 and 320 × 800. The tests checked the opening text, primary demo button, summary, file labels, malformed and missing inputs, and the compact and expanded recipe evidence. The comparison test covered all six differences in both menus, the checks prompt, incomplete evidence and agreement.
+All 11 tests passed. At 1280 × 800 and 320 × 800 the suite covered local imports, broken and missing files, recovery messages, source lines, approval, revocation, replacement and all three downloads. The demo sent only local asset requests. No additional requests, page errors or horizontal overflow appeared during the tested flows.
 
-Butter Beans showed delivery line 5 and recipe lines 8 and 9. Approval added milk to delivery line 5, kept the website claim and recorded the decision in history. Revocation restored NONE. Keep working preserved the approval. Load anyway cleared it and recorded a reset. Each download began with one UTF-8 BOM.
+The comparison test checked all six differences, agreement, incomplete evidence and the two checks for both channels. Butter Beans showed delivery line 5 beside recipe lines 8 and 9. Approval added milk to the delivery copy and preserved the website claim. Revocation restored NONE. History recorded both decisions and the reload reset. The downloads began with a UTF-8 byte order mark.
 
-The demo requested only local page assets. The tests saw no further requests during import, review or download, no page errors and no horizontal overflow at either width.
+The demo showed seven issue rows and 306 matches. Filters preserved the review totals. Opening a second row closed the first. Approving under Change and revoking under Approved kept the row visible, its count correct and focus on the decision message. Closing the row applied the filter again.
 
-## Accessibility
+## Layout and accessibility
 
-Twelve axe scans covered six states at each width. These were the start, demo, evidence, reload warning, checks error and rejected file states. Each scan evaluated 21 to 28 passing rules with zero violations and zero incomplete results. The tests check the URL and page readiness, save JSON under the ignored test-results directory and attach the reports to Playwright results.
+Chromium screenshots covered start, loaded, open evidence, both checks, approval, replacement warning and broken files at 1440, 1280 and 320 px. The first layout stranded the last word of the summary, used wide form fields and displayed empty filters after failed imports. The revised layout balances the heading, aligns form fields and shows recovery instructions.
 
-At both widths, Keep working had a solid blue background and Load anyway had a blue outline. After Load anyway, focus moved to the new summary heading for the demo, valid replacement files and a malformed website file.
+The desktop bar initially overlapped the table. An invalid nested CSS selector then left it below the viewport. The final grid reserves its own row. The bar ended at 788 px on a 1280 × 800 screen and 888 px on a 1440 × 900 screen. Keyboard tests checked focus above the bar, including after opening a row. On phones the downloads follow the table.
 
-Automated keyboard checks covered Tab, Enter, Space, visible focus, disclosure state, warning focus and focus restoration. The tests checked labelled inputs, 44 px confirmation targets and live status and alert text. Axe included contrast checks.
+Sixteen axe scans covered eight states at each of 1280 and 320 px. Each evaluated 20–31 passing rules with zero violations. Four desktop scans returned an incomplete colour contrast result for the heading or filters after scrolling to evidence, approval, the checks error or both checks. The remaining 12 scans had no incomplete results. Playwright attaches the JSON reports and saves them in the ignored test-results directory.
+
+Keyboard automation covered Tab, Enter, Space, focus outlines, the 44 px check labels, warning focus, Keep working and Load anyway. The tests checked live status and alert text.
 
 | Human check | Status |
 | --- | --- |
@@ -24,4 +26,4 @@ Automated keyboard checks covered Tab, Enter, Space, visible focus, disclosure s
 | Screen reader announcements and navigation | Not done |
 | Visual contrast inspection | Not done |
 
-The first run passed seven tests. Two failed because the ingredient ID locator matched both recipe rows, including a collapsed row. Restricting it to visible terms fixed the test. The full rerun passed all nine.
+The sandbox initially denied loopback access. A temporary routed run exposed three locator failures. The corrected locators passed against the actual preview. Additional checks exposed the desktop bar and filtered focus defects described above. The final run used the repository configuration.
