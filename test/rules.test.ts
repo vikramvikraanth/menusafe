@@ -77,3 +77,10 @@ it.each([measure("-1"), measure("1e2"), measure("11", "ppm"), { ...measure("11")
 it("requires consistent measurements", () => {
   expect(evidence("sulphites", measure("11"), measure("9")).state).toBe("Unknown")
 })
+
+it("cites the finished dish when only its measurement confirms sulphites", () => {
+  const input = table({ contains: "NONE", ...measure("11") })
+  const result = derive(input, "B07", UK).find(e => e.token === "sulphites")!
+  expect(result.state).toBe("Contains")
+  expect(result.knownPresence).toEqual([input.rows[0]])
+})
