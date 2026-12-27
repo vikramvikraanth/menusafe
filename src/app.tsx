@@ -3,6 +3,10 @@ import { demo } from "./demo-data"
 import { parse } from "./csv"
 import { UK } from "./rules"
 import { beginRead, finishRead } from "./session"
+import { Approval } from "./approval-ui"
+import { active } from "./approval"
+import { Downloads } from "./download"
+import type { Session } from "./types"
 import type { Finding, Issue, Inputs, ReadState, Row, Slot, Source } from "./types"
 import "./style.css"
 
@@ -102,7 +106,11 @@ function nameOf(row: Row | undefined, inputs: Inputs) {
   return source.ok ? row.cells[source.value.header.cells.indexOf("dish_name")] : ""
 }
 
-function Review({ findings, inputs }: { findings: readonly Finding[], inputs: Inputs }) {
+function Review({ findings, session, onChange }: {
+  findings: readonly Finding[], session: Session, onChange: (next: Session) => void
+}) {
+  const { inputs } = session
+  const approved = active(session)
   const [open, setOpen] = useState<Set<string>>(new Set())
   const groups = new Map<string, Finding[]>()
   for (const f of findings) {
@@ -115,7 +123,7 @@ function Review({ findings, inputs }: { findings: readonly Finding[], inputs: In
     {["Dish","Menu","Allergen","Menu claim","Recipe","Status"].map(h => <th key={h} scope="col">{h}</th>)}
   </tr></thead><tbody>{[...groups.values()].sort((a, b) => priority(a[0]) - priority(b[0])).map(group => {
     const f = group[0]
-    const status = f.kind === "Needs review" ? "⚠ Needs review" : f.kind === "Match" ? "= Match" :
+    const status = approved.has(f.key) ? "✓ Approved" : f.kind === "Needs review" ? "⚠ Needs review" : f.kind === "Match" ? "= Match" :
       f.requiresChecks ? "☷ Checks needed" : "✎ Change"
     const channels = [...new Set(group.map(x => x.channel))]
     const tokens = [...new Set(group.map(x => x.token))]
@@ -145,6 +153,7 @@ function Review({ findings, inputs }: { findings: readonly Finding[], inputs: In
           rows={group.find(x => x.channel === channel)!.menu}/>)}
         <Sources title="Recipe evidence" rows={f.recipe} inputs={inputs} finding={f}/>
       </div>
+      {f.kind === "Change" && <Approval finding={f} session={session} onChange={onChange}/>}
     </td></tr>}
     </Fragment>
   })}</tbody></table>
@@ -154,6 +163,11 @@ export function App() {
   const [state, setState] = useState<ReadState>({ generation: 0, pending: false, current: undefined })
   const latest = useRef(state)
   const [files, setFiles] = useState<Partial<Record<Slot, File>>>({})
+  function updateSession(next: Session) {
+    if (latest.current.pending || latest.current.current?.revision !== next.revision) return
+    latest.current = { ...latest.current, current: next }
+    setState(latest.current)
+  }
   async function read(selected?: typeof files) {
     const pending = beginRead(latest.current)
     latest.current = pending
@@ -217,8 +231,11 @@ export function App() {
           {problems(issues).map(text => <p key={text}>{text}</p>)}
         </section>
       })}
-      {changes.length > 0 && <Review inputs={session.inputs} findings={changes}/>}
-      {matches.length > 0 && <details><summary>{matches.length} matches</summary><Review inputs={session.inputs} findings={matches}/></details>}
+      {changes.length > 0 && <Review session={session} onChange={updateSession} findings={changes}/>}
+      {matches.length > 0 && <details><summary>{matches.length} matches</summary>
+        <Review session={session} onChange={updateSession} findings={matches}/>
+      </details>}
+      <Downloads session={session}/>
     </>}
   </main>
 }
