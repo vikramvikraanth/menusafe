@@ -1,44 +1,69 @@
 # MenuSafe
 
-**Setup only.** MenuSafe is planned for small UK takeaways comparing website and
-delivery menu allergen claims with recipe CSVs. The product will show the rows
-behind each discrepancy, flag missing data as “Needs review” and require owner
-approval for every correction. The CSV importer, rules and report are future work.
+MenuSafe helps small UK takeaways compare allergen claims on website and delivery menus with their recipe records. It shows the source rows behind each difference and lets an owner approve corrections to downloadable copies.
 
-The four-day plan runs from 28 to 31 December 2026. Days 5 and 6
-(1 and 2 January 2027) are buffer only. Cut should tasks first.
-The owner checks the workshop date and official deadline on day 1.
-Both remain unconfirmed. Development can proceed once the owner approves the HLD.
+![Fictional Butter Beans comparison with delivery line 5 and recipe lines 8 and 9 open](docs/screenshot.png)
 
-## Run with Node 22
+## Run it
 
-```powershell
-node --test test/flow/flow.test.mjs
-node scripts/flow.mjs status
-node scripts/flow.mjs next --json
-node scripts/flow.mjs recall deadline
-node scripts/flow.mjs check
-node scripts/flow.mjs evidence report
+Install Git and Node.js 22 with npm. Use a terminal on Windows, macOS or Linux.
+
+```sh
+git clone https://github.com/vikramvikraanth/menusafe.git
+cd menusafe
+npm ci
+npm run dev -- --host 127.0.0.1 --port 4280 --strictPort
 ```
 
-Flow has zero npm dependencies. Use [the workflow](docs/WORKFLOW.md) for the
-session loop and [progress](PROGRESS.md) for the current plan.
+Open [http://127.0.0.1:4280/menusafe/](http://127.0.0.1:4280/menusafe/). If Windows PowerShell blocks npm.ps1, use `npm.cmd` and `npx.cmd` in place of `npm` and `npx`.
 
-## Website plan
+## One-minute demo
 
-The [design](docs/HLD.md) specifies React 19, strict TypeScript, Vite, Papa Parse
-and pure TypeScript rules. Publish static output to GitHub Pages under `/menusafe/`.
-The scaffold will pin versions. CI will use `npm ci`, flow tests, Vitest, type
-checking, a production build and Playwright Chromium with axe.
+1. Choose **Load demo**. Each menu has three differences and one dish to review.
+2. Open **Butter Beans** in the delivery menu. Line 5 omits milk. Recipe line 8 lists milk in butter. Line 9 shows the beans.
+3. Read the proposed edit. Enter a fictional name such as **Sam** and a reason such as **Butter added to sauce**. Choose **Approve correction**.
+4. Download **delivery.csv** and **history.csv**. The delivery copy now lists milk and the history records the decision. The website already listed milk.
+5. Select **Needs review** under Status. The salad dressing has an incomplete assessment. Open the row to see what needs fixing.
 
-- 28 December. Confirm dates, review the design and seek approval. After approval,
-  define the contract, scaffold the site and test UK rules and CSV parsing.
-- 29 December. Compare both channels, build the interface, approvals and exports,
-  then test incomplete data.
-- 30 December. Run browser, accessibility and manual checks, review and fix findings,
-  write the guide, configure CI and verify the scheduled check.
-- 31 December. Publish, deploy, smoke-test, release, record the demo and assemble
-  evidence. Submission requires both confirmed dates, timezone and organiser source.
+For your own fictional files, see the [CSV and review guide](docs/guide.md).
 
-The Codex configuration and MenuSafe skills are installed. Review and trust
-the hook in Codex before relying on it.
+## What it checks
+
+MenuSafe joins records by dish ID and compares each menu independently with the combined ingredient evidence. Fixed rules distinguish **Contains**, **May contain** and **Not declared** across the [UK 14 allergen groups](docs/allergen-sources.md). Missing or conflicting evidence gives **Needs review** and blocks the affected edits. Weakening a warning requires both supplier and kitchen checks.
+
+## Limits
+
+The current app covers UK records only. A match means the supplied records agree. MenuSafe never declares food safe and cannot replace supplier or kitchen checks. Use fictional data only.
+
+## Privacy
+
+The browser reads files locally and keeps decisions in memory. MenuSafe sends no file data to a server. Download your copies before refreshing or closing the tab.
+
+## Tests
+
+Stop the development server with Ctrl+C. Install Chromium once, then run the flow and unit tests, strict TypeScript check, production build and browser tests.
+
+```sh
+npx playwright install chromium
+npm test
+npm run build
+npm run test:e2e
+node scripts/flow.mjs check
+```
+
+Playwright starts a local preview on port 4173 and runs Chromium with axe. See the [browser review](review/browser.md) for results and outstanding manual checks.
+
+## Project structure
+
+- [src/](src/) contains the React interface, fictional demo, CSV parser and pure TypeScript rules, comparisons, decisions and exports.
+- [test/](test/) contains Vitest cases and dependency-free Node flow tests. [e2e/](e2e/) covers browser workflows.
+- [scripts/](scripts/) implements the task gate. [tasks/](tasks/) holds task definitions and state.
+- `dist/` contains the static build. Serve it under `/menusafe/` with `index.html` as the entry point.
+
+## Tracking work
+
+[AGENTS.md](AGENTS.md) sets the project rules. [The workflow](docs/WORKFLOW.md) explains claims, verification and evidence. See [progress](PROGRESS.md) and the [run log](evidence/runs.jsonl).
+
+## Design
+
+Read the [product brief](PRODUCT.md), [interface design](DESIGN.md), [architecture](docs/HLD.md) and [data contract](docs/contract.md).
