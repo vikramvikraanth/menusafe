@@ -165,9 +165,17 @@ export function App() {
   const [files, setFiles] = useState<Partial<Record<Slot, File>>>({})
   const [replacement, setReplacement] = useState<{ files?: typeof files, trigger: HTMLButtonElement }>()
   const warning = useRef<HTMLParagraphElement>(null)
+  const summaryHeading = useRef<HTMLHeadingElement>(null)
+  const focusAfterRead = useRef<number | undefined>(undefined)
   useEffect(() => {
     if (replacement) warning.current?.focus()
   }, [replacement])
+  useEffect(() => {
+    if (!state.pending && state.generation === focusAfterRead.current) {
+      summaryHeading.current?.focus()
+      focusAfterRead.current = undefined
+    }
+  }, [state.generation, state.pending])
 
   function requestRead(trigger: HTMLButtonElement, selected?: typeof files) {
     if (latest.current.current && active(latest.current.current).size) {
@@ -181,8 +189,9 @@ export function App() {
     latest.current = { ...latest.current, current: next }
     setState(latest.current)
   }
-  async function read(selected?: typeof files) {
+  async function read(selected?: typeof files, replacing = false) {
     const pending = beginRead(latest.current)
+    focusAfterRead.current = replacing ? pending.generation : undefined
     latest.current = pending
     setState(pending)
     const results = await Promise.all(slots.map(async (slot, index) => {
@@ -245,14 +254,15 @@ export function App() {
       <p ref={warning} tabIndex={-1} role="alert">Loading new files clears {approvals.size} {approvals.size === 1 ? "approval" : "approvals"}. Download your copies first.</p>
       <button onClick={() => {
         setReplacement(undefined)
-        void read(replacement.files)
+        void read(replacement.files, true)
       }}>Load anyway</button>
       <button onClick={() => {
         setReplacement(undefined)
         replacement.trigger.focus()
       }}>Keep working</button>
     </section>}
-    <div role="status">{state.pending ? "Reading files…" : session && <h2>{heading}.</h2>}</div>
+    <div role="status">{state.pending ? "Reading files…" : session &&
+      <h2 ref={summaryHeading} tabIndex={-1}>{heading}.</h2>}</div>
     {session && !state.pending && <>
       {slots.map(slot => {
         const result = session.inputs[slot]

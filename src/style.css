@@ -41,6 +41,8 @@ td button[aria-expanded="true"] { box-shadow: inset 0 0 0 2px #174c82 }
 .proof { text-decoration: underline; text-underline-offset: 3px }
 .reload-warning { padding: 16px; margin: 16px 0; background: #f1f4f7; border-left: 4px solid #174c82 }
 .reload-warning p { margin-top: 0 }
+.reload-warning button:first-of-type { background: white; color: #174c82 }
+.reload-warning button:last-of-type { background: #174c82; color: white }
 .evidence form { max-width: 480px; margin-top: 20px }
 .evidence form fieldset { min-width: 0; margin: 0 0 12px }
 .evidence form .confirmation { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer }
