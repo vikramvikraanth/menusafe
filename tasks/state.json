@@ -233,10 +233,10 @@
   },
   "browser": {
     "status": "done",
-    "agent": "codex",
-    "fingerprint": "2bfa01e652d7e5596964f8746c7c4e90d22a7161f858fef88cf8f52eafc16e3c",
-    "completedAt": "2026-12-27T21:08:30.782Z",
-    "tokenHash": "e6004487726a65764afa4348b3eed2615daba361e31a095c4d76115e4c312363",
+    "agent": "browser-fix",
+    "fingerprint": "8ae96279eedcf5bfdadaf4637faaa745036aa091b6fdd252cbc23a1ebad9bad7",
+    "completedAt": "2026-12-28T04:36:16.819Z",
+    "tokenHash": "f02f6f5860836163b3947590ca73220d91b6b3b32f789c074d8b76fa85cb4f9a",
     "manualEvidence": null,
     "verify": [
       [
@@ -295,10 +295,10 @@
   },
   "missing": {
     "status": "done",
-    "agent": "codex",
-    "fingerprint": "0dc88c0513b66409a7721288edc2f4fd0745c09cfc0993a394569ca05ce0b3f9",
-    "completedAt": "2026-12-27T20:27:47.118Z",
-    "tokenHash": "781df2b1208062aa00b6ec0888b508733f37b4638b20f70822be655d2d1bb9b7",
+    "agent": "browser-fix",
+    "fingerprint": "61df8900b53dd7d2ee72c91f735c9d1cc08e14e759a011a7da6fd69e916929f0",
+    "completedAt": "2026-12-28T04:36:22.884Z",
+    "tokenHash": "1a05a38098857d971b725c6259412a298a43f7048df529db6595eb48d5619bd7",
     "manualEvidence": null,
     "verify": [
       [
@@ -320,10 +320,10 @@
   },
   "browser-test": {
     "status": "done",
-    "agent": "codex",
-    "fingerprint": "b88f2aeed1fab4bd6e6e72f59668265c651be378b489598db5c16b0ec1adc27f",
-    "completedAt": "2026-12-27T21:10:47.737Z",
-    "tokenHash": "ade83588094a2d97f403d44703907d1c244a1e6949b93b016860abaa4f93e8b9",
+    "agent": "browser-fix",
+    "fingerprint": "0fe9eaff727e488b5f99a7dc2c6a3926f550680c143990f3818a0e7598ada498",
+    "completedAt": "2026-12-28T04:39:07.686Z",
+    "tokenHash": "f5d29a20389c1f901696d03904373a13504a9f6fdc19930df5bea6d50384c10d",
     "manualEvidence": null,
     "verify": [
       [
@@ -381,5 +381,45 @@
     "tokenHash": "3a04be81fc0dca90089c322a16c25f0fd4cc42987227e09c40a0a436f3478cf4",
     "manualEvidence": "review/codex.md records snapshot 892cc88 and two reproduced findings",
     "verify": []
+  },
+  "fix": {
+    "status": "done",
+    "agent": "browser-fix",
+    "fingerprint": "a305aab88331f5ea919e5a3524bb613dd9554eddeaa0b06d632c244c6aa77e8a",
+    "completedAt": "2026-12-28T04:39:43.610Z",
+    "tokenHash": "5269361a234529c01595e1c0d5b38e433a2ba73d702c505acad2147a9788e864",
+    "manualEvidence": null,
+    "verify": [
+      [
+        "node",
+        "--test",
+        "test/flow/flow.test.mjs"
+      ],
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      [
+        "node",
+        "node_modules/@playwright/test/cli.js",
+        "test"
+      ],
+      [
+        "node",
+        "scripts/flow.mjs",
+        "check"
+      ]
+    ]
   }
 }

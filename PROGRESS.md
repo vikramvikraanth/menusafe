@@ -1,6 +1,6 @@
 # MenuSafe progress
 
-19 of 33 complete
+20 of 33 complete
 
 | Day | Stage | Task | Title | Status |
 | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@
 | 3 | Review | owner-review | Invite two or three takeaway owners to try the demo | pending |
 | 3 | Review | review | Run a Codex code review | done |
 | 3 | Review | effort | Compare low and high effort on the same review | pending |
-| 3 | Review | fix | Resolve review and browser findings | pending |
+| 3 | Review | fix | Resolve review and browser findings | done |
 | 3 | Document | guide | Document setup and the owner workflow | done |
 | 3 | Automate | ci | Configure Windows and Linux CI | pending |
 | 3 | Automate | schedule | Schedule and verify a Codex progress check | pending |
