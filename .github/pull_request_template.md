@@ -1,0 +1,4 @@
+- Task ID
+- What changed
+- Checks run and results
+- Model and effort
