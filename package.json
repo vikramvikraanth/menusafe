@@ -1,5 +1,6 @@
 {
   "name": "menusafe",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": {
