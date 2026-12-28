@@ -733,6 +733,8 @@
       "src/jurisdiction.ts",
       "test/india.test.ts",
       "src/app.tsx",
+      "src/files.tsx",
+      "src/review.tsx",
       "src/style.css",
       "src/approval.ts",
       "src/approval-ui.tsx",
