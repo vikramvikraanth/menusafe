@@ -78,3 +78,13 @@ Playwright starts a local preview on port 4173 and runs Chromium with axe. See t
 ## Design
 
 Read the [product brief](PRODUCT.md), [interface design](DESIGN.md), [architecture](docs/HLD.md) and [data contract](docs/contract.md).
+
+See the [requirements and tests](docs/requirements.md) and [comparison with related projects](docs/comparison.md).
+
+## Licence
+
+MenuSafe uses the [MIT licence](LICENSE). Copyright © 2026 vikramvikraanth.
+The bundled skills in `.agents/skills` keep their own licences.
+
+- [playwright-automation/LICENSE](.agents/skills/playwright-automation/LICENSE) and [accessibility-testing/LICENSE](.agents/skills/accessibility-testing/LICENSE) contain their MIT terms.
+- [impeccable/LICENSE](.agents/skills/impeccable/LICENSE) contains its Apache 2.0 terms.

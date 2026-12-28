@@ -40,6 +40,19 @@ flowchart LR
   `progress` regenerates
   the status table from the committed task definitions and state.
 
+## Resume stopped work
+
+Run `node scripts/flow.mjs stopped` to list expired and released work.
+Status shows the number of claims and the last stop reason. Expiry appears
+when you read status. The next claim saves it. Follow the resume line and
+check the changes and evidence before continuing. Each claim gets a new token.
+
+## Pull requests
+
+Create a branch from main for the task. Run its checks and the flow gate.
+Open a pull request with the task ID, changes, results, model and effort.
+Review the diff and address findings. Merge after approval and passing CI.
+
 ## Memory and decisions
 
 - Update an open risk in place with `risk <id> --body <text> --source <reference>`.
