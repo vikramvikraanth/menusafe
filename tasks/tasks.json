@@ -1060,5 +1060,43 @@
     "suggestedModel": "gpt-6-luna",
     "effort": "low",
     "reason": "Verify the actual submission and receipt."
+  },
+{
+    "id": "trace",
+    "skills": [
+      "menusafe-allergen-rules"
+    ],
+    "title": "Trace requirements and compare projects",
+    "stage": "Document",
+    "day": 3,
+    "priority": "must",
+    "dependsOn": [
+      "hld-approval",
+      "ci"
+    ],
+    "paths": [
+      "docs/requirements.md",
+      "docs/comparison.md",
+      "test/requirements.test.ts",
+      ".github/pull_request_template.md",
+      "LICENSE"
+    ],
+    "acceptance": "Map HLD requirements to existing sources and exact tests or label gaps. Check references with Vitest. Compare four products and five workflows using documentation. Include a short PR template and MIT licence excluding bundled skills.",
+    "verify": [
+      [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "test/requirements.test.ts"
+      ],
+      [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ]
+    ],
+    "suggestedModel": "gpt-6.2-sol",
+    "effort": "medium",
+    "reason": "Check the documentation against the implementation and tests."
   }
 ]

@@ -1,6 +1,6 @@
 # MenuSafe progress
 
-20 of 33 complete
+22 of 34 complete
 
 | Day | Stage | Task | Title | Status |
 | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@
 | 3 | Review | effort | Compare low and high effort on the same review | pending |
 | 3 | Review | fix | Resolve review and browser findings | done |
 | 3 | Document | guide | Document setup and the owner workflow | done |
-| 3 | Automate | ci | Configure Windows and Linux CI | pending |
+| 3 | Automate | ci | Configure Windows and Linux CI | done |
 | 3 | Automate | schedule | Schedule and verify a Codex progress check | pending |
 | 4 | Ship | repository | Publish the public repository | pending |
 | 4 | Ship | deploy | Deploy the static site | pending |
@@ -37,3 +37,4 @@
 | 4 | Document | demo | Record the demo video | pending |
 | 4 | Ship | pack | Assemble the contest evidence pack | pending |
 | 4 | Ship | submit | Submit the contest entry | pending |
+| 3 | Document | trace | Trace requirements and compare projects | done |
