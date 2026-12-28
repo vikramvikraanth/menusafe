@@ -29,6 +29,89 @@ for (const width of [1280, 320]) {
   test.describe("Menu review at " + width, () => {
     test.use({ viewport: { width, height: 800 } })
 
+    for (const action of ["next", "last", "revoke", "stay"]) {
+      test("41 focus after closing: " + action, async ({ page }) => {
+        await page.goto("./")
+        await page.getByRole("button", { name: "Load demo" }).click()
+        const status = page.getByRole("combobox", { name: "Status" })
+        if (action === "last") await page.getByRole("combobox", { name: "Menu" }).selectOption("delivery")
+        if (action !== "stay") await status.selectOption("Change")
+        const buttons = page.getByRole("table").getByRole("button")
+        const first = buttons.first()
+        await first.click()
+        if (action !== "stay") {
+          await page.getByLabel("Name (made up for the demo)").fill("Sam")
+          await page.getByLabel(/Reason for/).fill("Checked")
+          await page.getByRole("button", { name: "Approve correction" }).click()
+          await expect(page.getByRole("form").getByRole("status")).toBeFocused()
+        }
+        if (action === "revoke") {
+          await status.selectOption("Approved")
+          await first.click()
+          await page.getByRole("button", { name: "Revoke this correction" }).click()
+          await page.getByLabel(/Reason for/).fill("Check again")
+          await page.getByRole("button", { name: "Revoke approval" }).click()
+          await expect(page.getByText("Approval revoked.")).toBeFocused()
+        }
+        await first.press("Enter")
+        if (action === "last" || action === "revoke") {
+          await expect(buttons).toHaveCount(0)
+          await expect(status).toBeFocused()
+        } else {
+          await expect(first).toHaveAttribute("aria-expanded", "false")
+          await expect(first).toBeFocused()
+        }
+      })
+    }
+
+    for (const allMissing of [false, true]) {
+      test("42 unmatched rows, all missing: " + allMissing, async ({ page }) => {
+        await page.goto("./")
+        for (const label of ["Recipes", "Website menu", "Delivery menu"]) {
+          const recipe = label === "Recipes"
+          const file = label.split(" ")[0] + ".csv"
+          const cells = recipe ? "Beans,I1,Butter,REF,milk,NONE,YES,NONE,NONE,NONE" : "Beans,NONE,NONE"
+          const valid = allMissing ? "" : "\nA," + cells
+          await upload(page, label, file, (recipe ? recipeHeader : menuHeader) + valid + "\n," + cells)
+        }
+        await page.getByRole("button", { name: "Compare files" }).click()
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+        await expect(page.getByRole("form")).toHaveCount(0)
+        await expect(page.getByRole("button", { name: /matches/ })).toHaveCount(allMissing ? 0 : 1)
+        if (!allMissing) await expect(page.getByRole("button", { name: "0 matches" })).toBeVisible()
+        for (const file of ["Recipes.csv", "Website.csv", "Delivery.csv"]) {
+          const line = file + " line " + (allMissing ? 2 : 3)
+          await expect(page.getByText(line + ": dish_id is empty", { exact: false })).toBeVisible()
+          const proof = page.getByText(line + " is not matched to any dish.")
+          await expect(proof).toBeVisible()
+          await proof.click()
+          await expect(page.getByRole("definition").filter({ hasText: "Beans" })).toHaveCount(
+            ["Recipes.csv", "Website.csv", "Delivery.csv"].indexOf(file) + 1)
+        }
+        await expect(page.getByRole("definition").filter({ hasText: "REF" })).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+      })
+    }
+
+    test("43 grouped claims from missing information files", async ({ page }) => {
+      await page.goto("./")
+      for (const label of ["Recipes", "Website menu", "Delivery menu"]) {
+        const file = label.split(" ")[0].toLowerCase() + ".csv"
+        await page.getByLabel(label, { exact: true }).setInputFiles("mock-up-data/3-missing-information/" + file)
+      }
+      await page.getByRole("button", { name: "Compare files" }).click()
+      for (const [dish, menu, recipe] of [
+        ["Cheese chips", "Unknown", "Contains milk"],
+        ["Egg sandwich", "Unknown", "Contains wheat, eggs"],
+        ["Fish fingers", "Contains fish", "Unknown. Known allergens: fish"]
+      ]) {
+        const row = page.getByRole("row").filter({ hasText: dish }).filter({ hasText: "All groups" })
+        await expect(row.getByRole("cell").nth(3)).toHaveText(menu)
+        await expect(row.getByRole("cell").nth(4)).toHaveText(recipe)
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    })
+
     test("checks the demo, evidence, decisions, downloads and both reload choices", async ({ page }) => {
       const requests: string[] = []
       const errors: string[] = []
@@ -195,7 +278,7 @@ test("shows all six changes, agreement, review and checks for both menus", async
   const review = page.getByRole("row", { name: /Beans\s*H / })
   await review.getByRole("button", { name: /Needs review/ }).click()
   await expect(page.getByText(/recipes.csv line 9: may_contain is empty/)).toHaveCount(2)
-  await expect(page.getByText("Known allergens: milk")).toBeVisible()
+  await expect(page.getByText("Known allergens: milk", { exact: true })).toBeVisible()
   await page.getByText(/^\d+ matches$/).click()
   for (const channel of ["website", "delivery"]) {
     const row = page.getByRole("row", { name: /^Beans\s*G / }).filter({ hasText: channel }).filter({ hasText: "milk" })

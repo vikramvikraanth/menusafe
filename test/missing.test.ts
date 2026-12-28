@@ -1,4 +1,6 @@
 import { expect, it } from "vitest"
+import { groupedClaim } from "../src/review"
+import { unmatchedRows } from "../src/files"
 import { decide } from "../src/approval"
 import { parse } from "../src/csv"
 import { serialize } from "../src/export"
@@ -13,6 +15,29 @@ function read(slot: Slot, text: string) {
   return parse({ slot, file: slot + ".csv", bytes: new TextEncoder().encode(text) })
 }
 const inputs: Inputs = { recipes: read("recipes", recipe), website: read("website", menu), delivery: read("delivery", menu) }
+
+it("42 keeps unmatched physical lines and original cells out of the join", () => {
+  const website = read("website", menu + '\n,"Beans, hot",milk,NONE\n  ,Beans,NONE,NONE')
+  if (!website.ok) throw Error("Expected parsed rows")
+  expect(unmatchedRows(website.value).map(row => [row.line, ...row.cells])).toEqual([
+    [3, "", "Beans, hot", "milk", "NONE"], [4, "  ", "Beans", "NONE", "NONE"]
+  ])
+  const session = load(undefined, { ...inputs, website }, UK, at)
+  expect(session.findings.every(f => f.dishId === "B07")).toBe(true)
+  expect(session.findings.filter(f => f.channel === "website").every(f => f.kind === "Needs review")).toBe(true)
+})
+
+it("43 lists documented states and retains known presence with uncertainty", () => {
+  const recipes = read("recipes", recipe.replace("milk,NONE", "milk,eggs"))
+  const website = read("website", menu.replace("NONE,NONE", "fish,wheat"))
+  const group = (data: Inputs) => load(undefined, data, UK, at).findings.filter(f => f.channel === "website")
+  const incomplete = group({ ...inputs, website, recipes: read("recipes", recipe.replace("YES", "NO")) })
+  expect(groupedClaim(incomplete, "expected")).toBe("Unknown. Known allergens: milk")
+  expect(groupedClaim(incomplete, "observed")).toBe("Contains fish. May contain wheat")
+  const missing = group({ ...inputs, recipes, website: read("website", "") })
+  expect(groupedClaim(missing, "expected")).toBe("Contains milk. May contain eggs")
+  expect(groupedClaim(missing, "observed")).toBe("Unknown")
+})
 
 function verify(slot: Slot, text: string) {
   const session = load(undefined, { ...inputs, [slot]: read(slot, text) }, UK, at)

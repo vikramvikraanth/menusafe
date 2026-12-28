@@ -4,7 +4,9 @@ Windows, Node 22.17.0, Playwright 1.66.1 and Chromium 161.0.8219.4. The tests us
 
 ## Results
 
-All 11 tests passed. At 1280 × 800 and 320 × 800 the suite covered local imports, broken and missing files, recovery messages, source lines, approval, revocation, replacement and all three downloads. The demo sent only local asset requests. No additional requests, page errors or horizontal overflow appeared during the tested flows.
+All 25 tests passed. At 1280 × 800 and 320 × 800 the suite covered local imports, broken and missing files, recovery messages, source lines, approval, revocation, replacement and all three downloads. The demo sent only local asset requests. No additional requests, page errors or horizontal overflow appeared during the tested flows.
+
+Fourteen regression checks covered findings 41–43, seven per width. Closing a filtered row returned focus to the next button or Status. Rows that stayed visible kept focus. Each file exposed its unmatched cells even when every ID was missing. Chromium screenshots at both widths showed the grouped claims from mock-up-data/3-missing-information. The five issue rows included four grouped reviews and one delivery correction.
 
 The comparison test checked all six differences, agreement, incomplete evidence and the two checks for both channels. Butter Beans showed delivery line 5 beside recipe lines 8 and 9. Approval added milk to the delivery copy and preserved the website claim. Revocation restored NONE. History recorded both decisions and the reload reset. The downloads began with a UTF-8 byte order mark.
 
