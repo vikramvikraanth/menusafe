@@ -11,7 +11,7 @@ const flags = ['agent', 'token', 'run-reason', 'reason', 'minutes', 'manual-evid
 const commands = {
   'brain capture': 'text', 'brain add': 'id title type status source tags body text private',
   'brain search': '', 'brain links': '', 'brain index': '', 'brain check': '',
-  status: '', next: '', progress: '', check: '', claim: 'agent minutes', heartbeat: 'token minutes',
+  status: '', stopped: '', next: '', progress: '', check: '', claim: 'agent minutes', heartbeat: 'token minutes',
   release: 'token', block: 'token reason', done: 'token manual-evidence', reopen: 'reason',
   remember: 'task title text body type minutes', recall: 'task', promote: 'task source',
   link: 'from to type', supersede: 'from to', risk: 'body source',
@@ -33,7 +33,7 @@ async function main() {
   if (!Object.hasOwn(commands, key)) throw Error('Unknown command ' + key);
   const id = positionals.shift();
   if (id && ['brain index', 'brain check'].includes(key)) throw Error('Unexpected argument');
-  const noId = ['status', 'next', 'progress', 'check', 'decision request', 'decision list', 'evidence add', 'evidence report'];
+  const noId = ['status', 'stopped', 'next', 'progress', 'check', 'decision request', 'decision list', 'evidence add', 'evidence report'];
   if (positionals.length || (id && noId.includes(key))) throw Error('Unexpected argument');
   for (const flag of Object.keys(values)) {
     if (flag !== 'json' && !commands[key].split(' ').includes(flag)) throw Error('Unexpected --' + flag);

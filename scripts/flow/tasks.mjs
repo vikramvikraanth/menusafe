@@ -97,6 +97,13 @@ function expiry(options) {
   return Date.now() + minutes * 60000;
 }
 
+function history(record, lease) {
+  return {
+    attempts: record?.attempts ?? (record ? 1 : 0),
+    lastReason: record?.status === 'in_progress' && !lease ? 'Lease expired' : record?.lastReason
+  };
+}
+
 function inspect(command, id, options, verified) {
   const { tasks, state, leases, skills } = load();
   // A linked worktree has a .git file. A standalone FLOW_ROOT fixture is its own checkout.
@@ -112,9 +119,13 @@ function inspect(command, id, options, verified) {
     let value = record?.status ?? 'pending';
     if (value === 'in_progress' && !lease) value = 'expired';
     if (command === 'check' && value === 'done' && record.fingerprint !== fingerprint(task, checkout)) value = 'stale';
+    const previous = history(record, lease);
+    const stopped = value === 'expired' || (value === 'pending' && previous.attempts > 0);
+    const resume = stopped ? 'Run claim ' + task.id + ' --agent <name>, then review changes and evidence before continuing.' : undefined;
     return { id: task.id, title: task.title, status: value, agent: lease?.agent, expiresAt: lease?.expiresAt,
-      reason: record?.reason };
+      reason: record?.reason, ...previous, resume };
   };
+  if (command === 'stopped') return { tasks: tasks.map(status).filter(row => row.resume) };
   if (command === 'status' || command === 'check') {
     const vault = command === 'check' ? { brain: brain('check') } : {};
     const rows = tasks.map(status);
@@ -148,11 +159,12 @@ function inspect(command, id, options, verified) {
     if (other) throw Error('Paths overlap active lease ' + other.id);
     leases[id] = { id, agent: required(options.agent, '--agent'), token: randomUUID(),
       expiresAt: expiry(options), paths: task.paths, checkout };
-    state[id] = { status: 'in_progress', agent: leases[id].agent };
+    const previous = history(record);
+    state[id] = { ...previous, status: 'in_progress', attempts: previous.attempts + 1 };
   } else if (command === 'reopen') {
     if (lease) throw Error('Task has an active lease');
     if (!record) throw Error('Task is already pending');
-    state[id] = { status: 'pending', reason: required(options.reason, '--reason') };
+    state[id] = { ...history(record), status: 'pending', reason: required(options.reason, '--reason') };
   } else {
     if (!lease || lease.token !== token || lease.expiresAt <= Date.now()) {
       throw Error('Invalid or expired lease token for ' + id);
@@ -163,8 +175,8 @@ function inspect(command, id, options, verified) {
       save(leaseFile, leases);
       return { id, expiresAt: lease.expiresAt };
     }
-    if (command === 'release') state[id] = { status: 'pending' };
-    if (command === 'block') state[id] = { status: 'blocked', reason: required(options.reason, '--reason') };
+    if (command === 'release') state[id] = { ...history(record, lease), status: 'pending', lastReason: 'Released' };
+    if (command === 'block') state[id] = { ...history(record, lease), status: 'blocked', reason: required(options.reason, '--reason') };
     if (command === 'done') {
       if (JSON.stringify(lease.paths) !== JSON.stringify(task.paths)) {
         throw Error('Claimed paths changed. Release and claim again');
@@ -175,8 +187,8 @@ function inspect(command, id, options, verified) {
       if (!verified) return { verify: task.verify, checkout, fingerprint: current };
       if (current !== verified) throw Error('Task or files changed during verification');
       if (Date.now() >= lease.expiresAt) throw Error('Lease expired during verification');
-      state[id] = { status: 'done', agent: lease.agent, fingerprint: current, completedAt: new Date().toISOString(),
-        tokenHash: hash(token), manualEvidence: options['manual-evidence'] ?? null, verify: task.verify };
+      state[id] = { ...history(record, lease), status: 'done', fingerprint: current, completedAt: new Date().toISOString(),
+        manualEvidence: options['manual-evidence'] ?? null, verify: task.verify };
     }
   }
   if (command !== 'claim') delete leases[id];

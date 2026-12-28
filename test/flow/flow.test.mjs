@@ -166,6 +166,48 @@ test('overlap, dependencies, release, block and reopen', t => {
   assert.ok(claim(run, 'd').token);
 });
 
+test('expired work shows a resume line and keeps its history through completion', t => {
+  const { run, read } = fixture(t);
+  const { token } = run('claim', 'a', '--agent', 'worker', '--minutes', '0.00001');
+  const stopped = run('stopped').tasks[0];
+  assert.equal(stopped.attempts, 1);
+  assert.equal(stopped.lastReason, 'Lease expired');
+  assert.match(stopped.resume, /claim a .*review/i);
+  const fresh = claim(run);
+  assert.equal(run('status').tasks[0].attempts, 2);
+  assert.equal(run('status').tasks[0].lastReason, 'Lease expired');
+  assert.deepEqual(run('stopped').tasks, []);
+  finish(run, fresh.token);
+  const complete = run('status').tasks[0];
+  assert.equal(complete.attempts, 2);
+  assert.equal(complete.lastReason, 'Lease expired');
+  assert.equal(complete.resume, undefined);
+  assert.deepEqual(run('stopped').tasks, []);
+  const state = read('tasks/state.json');
+  assert.ok(!state.includes(token) && !state.includes(fresh.token));
+});
+
+test('release and reclaim count attempts without saving private worker details', t => {
+  const { run, read } = fixture(t);
+  const { token } = run('claim', 'a', '--agent', 'private-worker');
+  run('release', 'a', '--token', token);
+  assert.equal(run('stopped').tasks[0].lastReason, 'Released');
+  const fresh = claim(run);
+  assert.equal(run('status').tasks[0].attempts, 2);
+  assert.equal(run('status').tasks[0].lastReason, 'Released');
+  assert.doesNotMatch(read('tasks/state.json'), /private-worker/);
+  finish(run, fresh.token);
+});
+
+test('legacy unfinished state can be reclaimed without a lease file', t => {
+  const { run, write } = fixture(t);
+  write('tasks/state.json', { a: { status: 'in_progress', agent: 'old' } });
+  assert.equal(run('status').tasks[0].attempts, 1);
+  claim(run);
+  assert.equal(run('status').tasks[0].attempts, 2);
+  assert.equal(run('status').tasks[0].lastReason, 'Lease expired');
+});
+
 test('expired tokens fail on all lease operations and after reclaim', t => {
   const { run } = fixture(t);
   const { token } = run('claim', 'a', '--agent', 'worker', '--minutes', '0.00001');
