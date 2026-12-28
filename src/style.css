@@ -83,6 +83,8 @@ input::file-selector-button {
 .file span, small { display: block; }
 .file p, [role=alert], .downloads p { color: var(--amber); font-size: .875rem; }
 .file p { margin-top: 6px; }
+.file details { margin-top: 6px; font-size: .875rem; }
+.file dd { white-space: pre-wrap; }
 .reload-warning { background: #fff7e9; border-color: #e2bc7c; margin-top: 14px; }
 .workspace > [role=status] { margin-block: 18px 14px; }
 .panels, .sources { grid-template-columns: 1fr 1fr; }
@@ -125,7 +127,7 @@ td button[aria-expanded] {
 .sources { margin-block: 16px; align-items: start; }
 .sources section { padding: 16px; background: white; border: 1px solid var(--line); border-radius: 8px; }
 .sources section > strong { font-size: 1rem; }
-.sources dl > div { display: grid; grid-template-columns: 40% 1fr; gap: 8px; padding-block: 4px; }
+.file dl > div, .sources dl > div { display: grid; grid-template-columns: 40% 1fr; gap: 8px; padding-block: 4px; }
 .sources dt { color: var(--muted); }
 .sources dd { white-space: pre-wrap; }
 .proof { background: #fff0c6; color: #694100; padding: 2px 5px; border-radius: 3px; }

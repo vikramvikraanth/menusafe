@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from "react"
+import { Fragment, useLayoutEffect, useRef, useState } from "react"
 import type { Ref } from "react"
 import { Approval } from "./approval-ui"
 import { active } from "./approval"
@@ -55,6 +55,23 @@ function Sources({ rows, title, inputs, finding }: {
       </div>
     }) : <p>No matching row</p>}
   </section>
+}
+
+function knownAllergens(group: readonly Finding[]) {
+  return [...new Set(group.filter(f => f.kind === "Needs review" && f.knownPresence.length).map(f => f.token))]
+}
+
+export function groupedClaim(group: readonly Finding[], side: "expected" | "observed") {
+  if (group.some(f => f[side] === "Unknown")) {
+    const known = side === "expected" ? knownAllergens(group) : []
+    return known.length ? "Unknown. Known allergens: " + known.join(", ") : "Unknown"
+  }
+  const claims: string[] = []
+  for (const state of ["Contains", "May contain"] as const) {
+    const names = new Set(group.filter(f => f[side] === state).map(f => f.token.replaceAll("_", " ")))
+    if (names.size) claims.push(state + " " + [...names].join(", "))
+  }
+  return claims.join(". ") || "Not declared"
 }
 
 function priority(f: Finding) {
@@ -140,6 +157,16 @@ export function Review({ session, onChange, headingRef }: {
   const [menu, setMenu] = useState("All")
   const [status, setStatus] = useState("Issues")
   const statusFilter = useRef<HTMLSelectElement>(null)
+  const body = useRef<HTMLTableSectionElement>(null)
+  const focusAfterClose = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    const index = focusAfterClose.current
+    if (index === null) return
+    focusAfterClose.current = null
+    const buttons = body.current?.querySelectorAll<HTMLButtonElement>("button[aria-expanded]")
+    const target = buttons?.[index] ?? buttons?.[index - 1] ?? statusFilter.current
+    target?.focus()
+  }, [open])
   const groups = new Map<string, Finding[]>()
   for (const f of findings) {
     const key = f.kind === "Needs review" ? JSON.stringify([f.dishId, f.issues.map(i => [i.file,i.line,i.field,i.code])]) : f.key
@@ -188,21 +215,26 @@ export function Review({ session, onChange, headingRef }: {
     {!visible.length ? <p className="empty">No rows for these filters. Choose another menu or status.</p> :
     <table aria-label="Menu comparison"><thead><tr>
       {["Dish","Menu","Allergen","Menu says","Recipe says","Status"].map(h => <th key={h} scope="col">{h}</th>)}
-    </tr></thead><tbody>{visible.map(group => {
+    </tr></thead><tbody ref={body}>{visible.map((group, index) => {
       const f = group[0]
       const channels = [...new Set(group.map(x => x.channel))]
       const tokens = [...new Set(group.map(x => x.token))]
       const expanded = open === f.key
-      const known = [...new Set(group.filter(item => item.kind === "Needs review" && item.knownPresence.length).map(item => item.token))]
+      const known = knownAllergens(group)
       return <Fragment key={f.key}><tr className={expanded ? "selected" : ""}>
         <td data-label="Dish"><b>{nameOf(f.recipe[0] ?? f.menu[0], inputs)}</b><small>{f.dishId}</small></td>
         <td data-label="Menu">{channels.map(channel => titles[channel]).join(", ")}</td>
         <td data-label="Allergen">{tokens.length > 1 ? "All groups" : f.token.replaceAll("_"," ")}</td>
-        <td data-label="Menu says">{group.length > 1 ? "See evidence" : f.observed}</td>
-        <td data-label="Recipe says">{f.expected}</td>
+        <td data-label="Menu says">{group.length > 1 ? groupedClaim(group, "observed") : f.observed}</td>
+        <td data-label="Recipe says">{tokens.length > 1 ? groupedClaim(group, "expected") : f.expected}</td>
         <td data-label="Status"><button aria-expanded={expanded} onClick={event => {
-          setOpen(expanded ? "" : f.key)
-          if (!expanded) event.currentTarget.scrollIntoView({ block: "start" })
+          if (expanded) {
+            focusAfterClose.current = index
+            setOpen("")
+          } else {
+            setOpen(f.key)
+            event.currentTarget.scrollIntoView({ block: "start" })
+          }
         }}>
           <Status status={outcome(f)}/>
           {expanded ? "Close" : "Open"}

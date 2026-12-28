@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { demo } from "./demo-data"
 import { parse } from "./csv"
-import type { Inputs, Issue, Slot, Source } from "./types"
+import type { Inputs, Issue, Slot, Source, Table } from "./types"
 
 const slots = ["recipes", "website", "delivery"] as const
 const samples = demo()
@@ -55,6 +55,11 @@ export async function readFiles(selected?: Selection): Promise<Inputs> {
 
 const labels = { recipes: "Recipes", website: "Website menu", delivery: "Delivery menu" }
 
+export function unmatchedRows(table: Table) {
+  const id = table.header.cells.indexOf("dish_id")
+  return table.rows.filter(row => !row.cells[id].trim())
+}
+
 export function Files({ inputs, pending, approvals, onRead }: {
   inputs?: Inputs
   pending: boolean
@@ -102,6 +107,12 @@ export function Files({ inputs, pending, approvals, onRead }: {
           <b>{labels[slot]}</b>
           <span>{result.ok ? result.value.header.file : result.issues[0].file}</span>
           {problems(issues).map(text => <p key={text}>{text}</p>)}
+          {result.ok && unmatchedRows(result.value).map(row => <details key={row.line}>
+            <summary>{row.file} line {row.line} is not matched to any dish.</summary>
+            <dl>{result.value.header.cells.map((field, index) => <div key={field}>
+              <dt>{field}</dt><dd>{row.cells[index] || "Empty"}</dd>
+            </div>)}</dl>
+          </details>)}
         </div>
       })}
       <div className="actions">
